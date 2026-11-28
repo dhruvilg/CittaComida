@@ -132,6 +132,16 @@ body {
   .btn-quiet:hover {
     border-color: var(--cocoa);
   }
+  .btn-glass {
+    border: 1px solid rgba(251, 246, 238, 0.45);
+    color: var(--cream);
+    background: rgba(251, 246, 238, 0.08);
+    backdrop-filter: blur(6px);
+  }
+  .btn-glass:hover {
+    border-color: var(--cream);
+    background: rgba(251, 246, 238, 0.16);
+  }
   .btn-light {
     background: var(--cream);
     color: var(--crimson);
@@ -166,6 +176,9 @@ body {
       transform 0.6s var(--ease-out),
       opacity 0.4s ease;
   }
+  .photo img.bake-img {
+    transition: opacity 0.4s ease;
+  }
   .group:hover .photo img.zoom,
   .photo:hover img.zoom {
     transform: scale(1.03);
@@ -176,6 +189,25 @@ body {
     font-weight: 600;
     color: var(--crimson);
   }
+}
+
+@keyframes hint {
+  0% {
+    transform: translateY(-100%);
+  }
+  100% {
+    transform: translateY(200%);
+  }
+}
+
+/* view transition: bake photo morphs into its page */
+::view-transition-group(bake-photo) {
+  animation-duration: 0.7s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.45s;
 }
 
 /* hero entrance, once on load */

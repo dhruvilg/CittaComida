@@ -5,7 +5,7 @@ import { WA_URL } from "@/lib/site";
 import { WhatsAppIcon } from "./icons";
 
 /** Phone-only order bar, shown once the hero has scrolled away. */
-export default function MobileBar() {
+export default function MobileBar({ orderHref = WA_URL, menuHref = "#menu", label = "Order on WhatsApp" }: { orderHref?: string; menuHref?: string; label?: string }) {
   const [show, setShow] = useState(false);
   useEffect(() => {
     const onScroll = () => setShow(window.scrollY > window.innerHeight * 0.7);
@@ -23,12 +23,12 @@ export default function MobileBar() {
       style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
     >
       <div className="flex gap-2">
-        <a href="#menu" tabIndex={show ? 0 : -1} className="btn btn-quiet flex-1">
+        <a href={menuHref} tabIndex={show ? 0 : -1} className="btn btn-quiet flex-1">
           Menu
         </a>
-        <a href={WA_URL} target="_blank" rel="noreferrer" tabIndex={show ? 0 : -1} className="btn btn-solid flex-[1.7]">
+        <a href={orderHref} target="_blank" rel="noreferrer" tabIndex={show ? 0 : -1} className="btn btn-solid flex-[1.7]">
           <WhatsAppIcon className="h-[18px] w-[18px]" />
-          Order on WhatsApp
+          {label}
         </a>
       </div>
     </div>

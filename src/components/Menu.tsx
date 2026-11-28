@@ -1,193 +1,201 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
-import { products, type Product } from "@/data/products";
-import { orderLink, sized, srcSet } from "@/lib/site";
-import { ArrowIcon, WhatsAppIcon } from "./icons";
+import { useRef, useState } from "react";
+import { useLenis } from "lenis/react";
+import { products, type Category } from "@/data/products";
+import { gsap, MQ, ScrollTrigger, useGSAP } from "@/lib/motion";
+import BakeCard from "./BakeCard";
+import Hibiscus from "./Hibiscus";
 
-const FAVOURITES = [
-  "korean-garlic-bun",
-  "black-dark-forest",
-  "chocolate-cheesecake",
-  "lemon-raspberry-cheesecake",
-  "see-salt-cookies",
-  "baked-vada-pav",
-  "tiramisu",
-  "hazelnut-spread-jar",
-];
-
-const filters = [
-  { id: "fav", label: "Favourites" },
+const chapters: { id: Category; label: string }[] = [
   { id: "Cakes & Bakes", label: "Cakes & cheesecakes" },
   { id: "Breads & Breakfast", label: "Breads & savoury" },
   { id: "Cookies", label: "Cookies" },
   { id: "Pantry", label: "Pantry" },
-] as const;
+];
 
-type FilterId = (typeof filters)[number]["id"];
+const groups = chapters.map((c) => ({ ...c, items: products.filter((p) => p.category === c.id) }));
+const total = products.length;
+const ordered = groups.flatMap((g) => g.items);
 
+/**
+ * Desktop: the section pins and vertical scroll drives a long strip of bakes sideways,
+ * in four chapters, each name sliding against its photo.
+ * Phones and tablets: one swipeable row per chapter.
+ */
 export default function Menu() {
-  const [filter, setFilter] = useState<FilterId>("fav");
-  const [open, setOpen] = useState<Product | null>(null);
-  const [option, setOption] = useState<string>("");
-  const dialog = useRef<HTMLDialogElement>(null);
+  const root = useRef<HTMLElement>(null);
+  const track = useRef<HTMLDivElement>(null);
+  const st = useRef<ScrollTrigger | null>(null);
+  const [active, setActive] = useState(0);
+  const activeRef = useRef(0);
+  const lenis = useLenis();
 
-  const list = useMemo(
-    () =>
-      filter === "fav"
-        ? FAVOURITES.map((s) => products.find((p) => p.slug === s)!).filter(Boolean)
-        : products.filter((p) => p.category === filter),
-    [filter],
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add(MQ.desktop, () => {
+        const el = track.current!;
+        const viewport = el.parentElement!;
+        gsap.set(viewport, { overflow: "visible" });
+        const distance = () => Math.max(0, el.scrollWidth - viewport.clientWidth);
+        const chapterEls = gsap.utils.toArray<HTMLElement>(".menu-chapter", el);
+
+        const move = gsap.to(el, {
+          x: () => -distance(),
+          ease: "none",
+          scrollTrigger: {
+            trigger: root.current,
+            start: "top top",
+            end: () => "+=" + distance() * 0.8,
+            pin: true,
+            scrub: 0.6,
+            invalidateOnRefresh: true,
+            onUpdate: (self) => {
+              gsap.set(".menu-progress", { scaleX: self.progress });
+              const x = self.progress * distance() + viewport.clientWidth * 0.35;
+              let idx = 0;
+              chapterEls.forEach((c, i) => c.offsetLeft <= x && (idx = i));
+              if (idx !== activeRef.current) {
+                activeRef.current = idx;
+                setActive(idx);
+              }
+            },
+          },
+        });
+        st.current = move.scrollTrigger ?? null;
+
+        // each bake: photo drifts inside its frame, name slides against it
+        gsap.utils.toArray<HTMLElement>(".bake-card", el).forEach((card) => {
+          gsap.fromTo(
+            card.querySelector(".bake-img"),
+            { xPercent: -6, scale: 1.14 },
+            {
+              xPercent: 6,
+              ease: "none",
+              scrollTrigger: { trigger: card, containerAnimation: move, start: "left right", end: "right left", scrub: true },
+            },
+          );
+          gsap.fromTo(
+            card.querySelector(".bake-name"),
+            { x: 70, autoAlpha: 0.15 },
+            {
+              x: 0,
+              autoAlpha: 1,
+              ease: "power2.out",
+              scrollTrigger: { trigger: card, containerAnimation: move, start: "left 95%", end: "left 55%", scrub: true },
+            },
+          );
+        });
+        gsap.utils.toArray<HTMLElement>(".menu-chapter", el).forEach((c) => {
+          gsap.from(c.querySelectorAll(".chapter-line"), {
+            yPercent: 100,
+            stagger: 0.08,
+            ease: "power3.out",
+            scrollTrigger: { trigger: c, containerAnimation: move, start: "left 85%", end: "left 45%", scrub: true },
+          });
+        });
+        return () => {
+          st.current = null;
+        };
+      });
+      return () => mm.revert();
+    },
+    { scope: root },
   );
 
-  const count = (id: FilterId) => (id === "fav" ? FAVOURITES.length : products.filter((p) => p.category === id).length);
-
-  const show = (p: Product) => {
-    setOpen(p);
-    setOption(p.options?.[0] ?? "");
-    dialog.current?.showModal();
+  const goTo = (i: number) => {
+    const s = st.current;
+    const el = track.current;
+    const chapter = el?.querySelectorAll<HTMLElement>(".menu-chapter")[i];
+    if (s && el && chapter) {
+      const y = s.start + Math.min((chapter.offsetLeft - 8) * 0.8, s.end - s.start);
+      if (lenis) lenis.scrollTo(y, { duration: 1.4 });
+      else window.scrollTo({ top: y, behavior: "smooth" });
+    } else {
+      document.getElementById(`menu-row-${i}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
   };
-  const close = () => dialog.current?.close();
 
   return (
-    <section id="menu" className="bg-cream py-20 md:py-28">
+    <section id="menu" ref={root} className="relative bg-cream pt-24 pb-20 lg:flex lg:h-[100svh] lg:flex-col lg:pb-8 lg:pt-[92px]">
       <div className="wrap">
-        <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-          <div>
+        <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+          <div className="min-w-0">
             <p className="eyebrow">The menu</p>
-            <h2 className="font-display mt-3 max-w-2xl text-[clamp(2.6rem,5vw,4.5rem)] leading-[0.98] text-cocoa">
-              {products.length} bakes, every one of them eggless.
+            <h2 className="font-display mt-2 text-[clamp(2.6rem,4.4vw,4.2rem)] leading-[0.98] text-cocoa">
+              {total} bakes, every one of them eggless.
             </h2>
           </div>
-          <p className="max-w-sm text-[16px] leading-relaxed text-cocoa-soft">
-            Tap a bake for sizes, ingredients and allergens. Most cakes come in mini, 500&nbsp;g and 1&nbsp;kg.
-          </p>
-        </div>
-
-        <div role="group" aria-label="Menu categories" className="no-scrollbar -mx-5 mt-10 flex gap-2 overflow-x-auto px-5 md:mx-0 md:flex-wrap md:px-0">
-          {filters.map((f) => {
-            const active = filter === f.id;
-            return (
+          <nav aria-label="Menu chapters" className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 lg:mx-0 lg:shrink-0 lg:px-0">
+            {chapters.map((c, i) => (
               <button
-                key={f.id}
+                key={c.id}
                 type="button"
-                aria-pressed={active}
-                onClick={() => setFilter(f.id)}
-                className={`flex min-h-11 shrink-0 items-center gap-2 rounded-full border px-4 text-[15px] font-medium transition-colors ${
-                  active ? "border-cocoa bg-cocoa text-cream" : "border-line text-cocoa hover:border-cocoa/40"
+                onClick={() => goTo(i)}
+                aria-current={active === i ? "true" : undefined}
+                className={`flex min-h-11 shrink-0 items-center rounded-full border px-4 text-[15px] font-medium transition-colors ${
+                  active === i ? "border-cocoa bg-cocoa text-cream" : "border-line text-cocoa hover:border-cocoa/40"
                 }`}
               >
-                {f.label}
-                <span className={`text-[13px] ${active ? "text-cream/60" : "text-cocoa/45"}`}>{count(f.id)}</span>
+                {c.label}
               </button>
-            );
-          })}
+            ))}
+          </nav>
         </div>
-
-        <ul className="mt-8 grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 md:gap-x-6 md:gap-y-10 lg:grid-cols-4">
-          {list.map((p) => (
-            <li key={p.slug}>
-              <button
-                type="button"
-                onClick={() => show(p)}
-                className="group block w-full text-left transition-transform duration-300 hover:-translate-y-0.5"
-                aria-haspopup="dialog"
-              >
-                <span className="photo relative block aspect-square">
-                  <img
-                    src={sized(p.image, 700)}
-                    srcSet={srcSet(p.image, [400, 700, 1000])}
-                    sizes="(min-width: 1024px) 24vw, (min-width: 768px) 31vw, 47vw"
-                    alt={p.name}
-                    loading="lazy"
-                    className="zoom absolute inset-0"
-                  />
-                  {p.imageAlt && (
-                    <img
-                      src={sized(p.imageAlt, 700)}
-                      alt=""
-                      loading="lazy"
-                      aria-hidden="true"
-                      className="absolute inset-0 opacity-0 group-hover:opacity-100"
-                    />
-                  )}
-                </span>
-                <span className="mt-3 flex items-baseline justify-between gap-3">
-                  <span className="text-[16px] font-semibold leading-snug text-cocoa md:text-[17px]">{p.name}</span>
-                  <span className="shrink-0 text-[15px] text-cocoa-soft">{p.price.replace("from ", "")}</span>
-                </span>
-                <span className="mt-1 block text-[14px] text-cocoa/60">{p.tags.slice(0, 2).join(" · ")}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
+        <div className="mt-5 hidden h-px w-full bg-line lg:block">
+          <div className="menu-progress h-px w-full origin-left scale-x-0 bg-crimson" />
+        </div>
       </div>
 
-      <dialog ref={dialog} className="sheet" onClose={() => setOpen(null)} onClick={(e) => e.target === dialog.current && close()} aria-label={open?.name}>
-        {open && (
-          <div className="relative grid grid-cols-1 md:grid-cols-2">
-            <button
-              type="button"
-              onClick={close}
-              className="absolute right-3 top-3 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-cream text-2xl leading-none text-cocoa shadow-[0_1px_0_0_var(--line)] transition-transform hover:scale-105"
-              aria-label="Close"
-            >
-              ×
-            </button>
-            <div className="photo aspect-[4/3] md:aspect-auto md:min-h-[560px]">
-              <img src={sized(open.image, 1200)} srcSet={srcSet(open.image, [600, 900, 1200])} sizes="(min-width: 768px) 520px, 100vw" alt={open.name} />
-            </div>
-            <div className="flex flex-col p-6 md:p-10">
-              <p className="eyebrow">{open.category}</p>
-              <h3 className="font-display mt-3 text-5xl leading-none text-cocoa">{open.name}</h3>
-              <p className="mt-3 text-[17px] font-semibold text-crimson">{open.price}</p>
-              <p className="mt-5 text-[16px] leading-relaxed text-cocoa-soft">{open.description}</p>
-
-              {open.options && open.options.length > 0 && (
-                <fieldset className="mt-6">
-                  <legend className="text-[14px] font-semibold text-cocoa">Choose</legend>
-                  <div className="mt-2 flex flex-wrap gap-2">
-                    {open.options.map((o) => (
-                      <label
-                        key={o}
-                        className={`flex min-h-11 cursor-pointer items-center rounded-full border px-4 text-[15px] transition-colors ${
-                          option === o ? "border-cocoa bg-cocoa text-cream" : "border-line text-cocoa hover:border-cocoa/40"
-                        }`}
-                      >
-                        <input type="radio" name="option" value={o} checked={option === o} onChange={() => setOption(o)} className="sr-only" />
-                        {o}
-                      </label>
-                    ))}
-                  </div>
-                </fieldset>
-              )}
-
-              <dl className="mt-6 space-y-3 border-t border-line pt-5 text-[15px]">
-                {open.ingredients && (
-                  <div>
-                    <dt className="font-semibold text-cocoa">Ingredients</dt>
-                    <dd className="mt-0.5 text-cocoa-soft">{open.ingredients}</dd>
-                  </div>
-                )}
-                {open.allergens && (
-                  <div>
-                    <dt className="font-semibold text-cocoa">Allergens</dt>
-                    <dd className="mt-0.5 text-cocoa-soft">{open.allergens}</dd>
-                  </div>
-                )}
-              </dl>
-
-              <div className="mt-auto pt-8">
-                <a href={orderLink(open, option)} target="_blank" rel="noreferrer" className="btn btn-solid w-full">
-                  <WhatsAppIcon className="h-[18px] w-[18px]" />
-                  Order this on WhatsApp
-                  <ArrowIcon className="h-4 w-4" />
-                </a>
+      {/* desktop: the strip */}
+      <div className="hidden min-h-0 flex-1 overflow-x-auto lg:block">
+        <div ref={track} className="relative flex h-full items-center gap-8 pl-[max(40px,calc((100vw-1280px)/2+40px))] pr-[8vw] pt-6 will-change-transform">
+          {groups.map((g) => (
+            <div key={g.id} className="contents">
+              <div className="menu-chapter flex h-[min(56vh,540px)] w-[min(40vh,390px)] shrink-0 flex-col justify-between bg-crimson p-8 text-cream">
+                <Hibiscus className="h-12 w-12 text-gold" draw={false} strokeWidth={4} />
+                <div>
+                  <p className="overflow-hidden text-[15px] font-semibold text-gold">
+                    <span className="chapter-line block">{g.items.length} bakes</span>
+                  </p>
+                  <h3 className="font-display mt-2 overflow-hidden text-[clamp(2.6rem,4vw,3.6rem)] leading-[0.95]">
+                    <span className="chapter-line block">{g.label}</span>
+                  </h3>
+                </div>
               </div>
+              {g.items.map((p) => (
+                <BakeCard
+                  key={p.slug}
+                  p={p}
+                  index={ordered.indexOf(p)}
+                  total={total}
+                  className="w-[min(44.8vh,432px)] shrink-0"
+                  imgClass="h-[min(56vh,540px)] w-full"
+                  sizes="432px"
+                />
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* phones and tablets: swipeable rows */}
+      <div className="mt-8 space-y-12 lg:hidden">
+        {groups.map((g, i) => (
+          <div key={g.id} id={`menu-row-${i}`} className="scroll-mt-24">
+            <div className="wrap flex items-baseline justify-between">
+              <h3 className="font-display text-[2.1rem] leading-none text-cocoa">{g.label}</h3>
+              <span className="text-[14px] text-cocoa/60">{g.items.length} bakes · swipe</span>
+            </div>
+            <div className="no-scrollbar mt-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2 md:px-10">
+              {g.items.map((p) => (
+                <BakeCard key={p.slug} p={p} className="w-[68vw] shrink-0 snap-start md:w-[38vw]" imgClass="aspect-[4/5]" sizes="(min-width: 768px) 38vw, 68vw" />
+              ))}
             </div>
           </div>
-        )}
-      </dialog>
+        ))}
+      </div>
     </section>
   );
 }

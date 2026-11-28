@@ -1,20 +1,22 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useLenis } from "lenis/react";
 import Hibiscus from "./Hibiscus";
 import SecretTap from "./SecretTap";
 import { WA_URL } from "@/lib/site";
 import { WhatsAppIcon } from "./icons";
 
-const links = [
+const sections = [
   { href: "#menu", label: "Menu" },
   { href: "#ingredients", label: "What's inside" },
   { href: "#story", label: "Our kitchen" },
   { href: "#order", label: "How to order" },
-  { href: "/careers", label: "Careers" },
 ];
 
-export default function Nav() {
+export default function Nav({ home = true }: { home?: boolean }) {
+  const lenis = useLenis();
+  const links = [...sections.map((l) => ({ ...l, href: home ? l.href : `/${l.href}` })), { href: "/careers", label: "Careers" }];
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
 
@@ -27,10 +29,12 @@ export default function Nav() {
 
   useEffect(() => {
     document.documentElement.style.overflow = open ? "hidden" : "";
+    if (open) lenis?.stop();
+    else lenis?.start();
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [open]);
+  }, [open, lenis]);
 
   return (
     <header
@@ -39,7 +43,7 @@ export default function Nav() {
       }`}
     >
       <nav className="wrap flex h-[68px] items-center justify-between gap-6" aria-label="Main">
-        <a href="#top" onClick={() => setOpen(false)} className="flex items-center gap-2.5 text-crimson">
+        <a href={home ? "#top" : "/"} onClick={() => setOpen(false)} className="flex items-center gap-2.5 text-crimson">
           <SecretTap>
             <Hibiscus className="h-9 w-9" draw={false} strokeWidth={5} />
           </SecretTap>
