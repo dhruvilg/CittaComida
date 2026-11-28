@@ -256,9 +256,9 @@ export default function Menu() {
                   {g.items.slice(0, 3).map((p, k) => (
                     <span
                       key={p.slug}
-                      className="absolute top-1/2 block aspect-square w-[52%] border-[5px] border-cream bg-sand shadow-[0_18px_30px_-16px_rgba(0,0,0,0.6)]"
+                      className="absolute top-1/2 block aspect-square w-[58%] border-[5px] border-cream bg-sand shadow-[0_18px_30px_-16px_rgba(0,0,0,0.6)]"
                       style={{
-                        left: ["4%", "44%", "24%"][k],
+                        left: ["0%", "42%", "21%"][k],
                         transform: `translateY(${["-58%", "-40%", "-46%"][k]}) rotate(${[-8, 7, -1][k]}deg)`,
                         zIndex: [1, 2, 3][k],
                       }}
