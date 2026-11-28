@@ -395,18 +395,3 @@ export const products: Product[] = [
 ];
 
 export const categories: Category[] = ["Breads & Breakfast", "Cakes & Bakes", "Cookies", "Pantry"];
-
-export const testimonials = [
-  {
-    name: "Tulsi C.",
-    text: "Finally a bakery that takes ingredients as seriously as taste. The Korean garlic buns disappeared within minutes of arriving.",
-  },
-  {
-    name: "Umesh W.",
-    text: "Ordered the Dark Forest for my mother's birthday. No refined sugar and she couldn't tell — that's the highest compliment.",
-  },
-  {
-    name: "Sourav D.",
-    text: "The sea salt cookies are dangerous. Customer service is warm, delivery was on time, packaging was gorgeous.",
-  },
-];

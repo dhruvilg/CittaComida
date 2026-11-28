@@ -1,0 +1,36 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { WA_URL } from "@/lib/site";
+import { WhatsAppIcon } from "./icons";
+
+/** Phone-only order bar, shown once the hero has scrolled away. */
+export default function MobileBar() {
+  const [show, setShow] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setShow(window.scrollY > window.innerHeight * 0.7);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  return (
+    <div
+      aria-hidden={!show}
+      className={`fixed inset-x-0 bottom-0 z-40 border-t border-line bg-cream/95 px-4 pt-3 backdrop-blur transition-transform duration-300 md:hidden ${
+        show ? "translate-y-0" : "pointer-events-none translate-y-full"
+      }`}
+      style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
+    >
+      <div className="flex gap-2">
+        <a href="#menu" tabIndex={show ? 0 : -1} className="btn btn-quiet flex-1">
+          Menu
+        </a>
+        <a href={WA_URL} target="_blank" rel="noreferrer" tabIndex={show ? 0 : -1} className="btn btn-solid flex-[1.7]">
+          <WhatsAppIcon className="h-[18px] w-[18px]" />
+          Order on WhatsApp
+        </a>
+      </div>
+    </div>
+  );
+}

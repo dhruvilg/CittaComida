@@ -1,36 +1,32 @@
 import type { Metadata, Viewport } from "next";
+import "@fontsource/instrument-serif/latin-400.css";
+import "@fontsource/instrument-serif/latin-400-italic.css";
+import "@fontsource-variable/hanken-grotesk/wght.css";
 import "./globals.css";
-import SmoothScroll from "@/components/SmoothScroll";
 
 export const metadata: Metadata = {
-  title: "Citta Comida — Food For Your Mind & Soul",
+  title: "Citta Comida — Eggless, healthier bakery in Andheri, Mumbai",
   description:
-    "Mumbai's cloud bakery for healthier bakes. No refined sugar, no refined flour, eggless — with vegan, gluten-free and keto options. Cakes, breads, cookies and more, delivered across Mumbai, Thane & Navi Mumbai.",
+    "Eggless cakes, cheesecakes, breads and cookies with no refined sugar and no refined flour. Baked in Andheri and delivered across Mumbai, Thane and Navi Mumbai. Order on WhatsApp.",
   manifest: "/manifest.json",
   appleWebApp: { capable: true, title: "Citta Comida", statusBarStyle: "default" },
   openGraph: {
-    title: "Citta Comida — Healthier Bakes, Mumbai",
-    description: "No refined sugar. No refined flour. Eggless. Food for your mind & soul.",
+    title: "Citta Comida — Healthier eggless bakes, Mumbai",
+    description: "No refined sugar. No refined flour. Always eggless. Order on WhatsApp.",
     type: "website",
+    images: ["https://cdn.shopify.com/s/files/1/0780/8968/3251/files/Black_Dark_Forest1_1.jpg?width=1200"],
   },
 };
 
-export const viewport: Viewport = { themeColor: "#8e1b1b" };
+export const viewport: Viewport = { themeColor: "#fbf6ee" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className="h-full antialiased">
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..700,0..100,0..1;1,9..144,300..700,0..100,0..1&family=Jost:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap"
-          rel="stylesheet"
-        />
+        <link rel="preconnect" href="https://cdn.shopify.com" />
       </head>
-      <body className="grain min-h-full flex flex-col">
-        <SmoothScroll>{children}</SmoothScroll>
-      </body>
+      <body className="flex min-h-full flex-col">{children}</body>
     </html>
   );
 }

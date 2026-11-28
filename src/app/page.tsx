@@ -1,32 +1,35 @@
-import Preloader from "@/components/Preloader";
 import Nav from "@/components/Nav";
 import Hero from "@/components/Hero";
-import Marquee from "@/components/Marquee";
-import Pillars from "@/components/Pillars";
-import MenuGrid from "@/components/MenuGrid";
-import ProductShowcase from "@/components/ProductShowcase";
+import Menu from "@/components/Menu";
+import Ingredients from "@/components/Ingredients";
+import Meaning from "@/components/Meaning";
 import Story from "@/components/Story";
-import Testimonials from "@/components/Testimonials";
-import Contact from "@/components/Contact";
-import Careers from "@/components/Careers";
-import FloatingOrder from "@/components/FloatingOrder";
+import Order from "@/components/Order";
+import CareersBand from "@/components/CareersBand";
+import Footer from "@/components/Footer";
+import MobileBar from "@/components/MobileBar";
 
 export default function Home() {
   return (
-    <main className="relative">
-      <Preloader />
+    <>
+      <a
+        href="#menu"
+        className="fixed left-4 top-3 z-[60] -translate-y-20 bg-cocoa px-4 py-3 text-[15px] font-semibold text-cream focus:translate-y-0"
+      >
+        Skip to the menu
+      </a>
       <Nav />
-      <Hero />
-      <Marquee />
-      <Pillars />
-      <MenuGrid />
-      <ProductShowcase />
-      <Marquee dark />
-      <Story />
-      <Testimonials />
-      <Careers />
-      <Contact />
-      <FloatingOrder />
-    </main>
+      <main>
+        <Hero />
+        <Menu />
+        <Ingredients />
+        <Meaning />
+        <Story />
+        <Order />
+        <CareersBand />
+      </main>
+      <Footer />
+      <MobileBar />
+    </>
   );
 }

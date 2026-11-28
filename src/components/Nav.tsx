@@ -1,16 +1,17 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
 import Hibiscus from "./Hibiscus";
 import SecretTap from "./SecretTap";
+import { WA_URL } from "@/lib/site";
+import { WhatsAppIcon } from "./icons";
 
 const links = [
   { href: "#menu", label: "Menu" },
-  { href: "#showcase", label: "The Bakes" },
-  { href: "#story", label: "Our Story" },
-  { href: "#careers", label: "Careers" },
-  { href: "#contact", label: "Order" },
+  { href: "#ingredients", label: "What's inside" },
+  { href: "#story", label: "Our kitchen" },
+  { href: "#order", label: "How to order" },
+  { href: "/careers", label: "Careers" },
 ];
 
 export default function Nav() {
@@ -18,97 +19,85 @@ export default function Nav() {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40);
+    const onScroll = () => setScrolled(window.scrollY > 8);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  return (
-    <>
-      <motion.header
-        initial={{ y: -80, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ delay: 2.2, duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-        className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${
-          scrolled ? "bg-cream/80 backdrop-blur-md shadow-[0_1px_0_0_rgba(42,26,20,0.08)]" : ""
-        }`}
-      >
-        <nav className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 md:px-8">
-          <a href="#top" onClick={() => setOpen(false)} className={`group flex items-center gap-3 transition-colors ${open ? "text-cream" : "text-crimson"}`}>
-            <SecretTap>
-              <Hibiscus className="h-9 w-9 transition-transform duration-700 group-hover:rotate-12" draw={false} strokeWidth={5} />
-            </SecretTap>
-            <span className="font-sans text-[15px] font-medium uppercase tracking-[0.32em]">
-              Citta Comida
-            </span>
-          </a>
+  useEffect(() => {
+    document.documentElement.style.overflow = open ? "hidden" : "";
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
 
-          <ul className="hidden items-center gap-9 md:flex">
-            {links.map((l) => (
-              <li key={l.href}>
-                <a
-                  href={l.href}
-                  className="relative text-[13px] font-medium uppercase tracking-[0.22em] text-cocoa/80 transition-colors hover:text-crimson after:absolute after:-bottom-1 after:left-0 after:h-px after:w-0 after:bg-crimson after:transition-all after:duration-500 hover:after:w-full"
-                >
-                  {l.label}
-                </a>
-              </li>
-            ))}
-            <li>
-              <a
-                href="https://wa.me/919004439235"
-                target="_blank"
-                rel="noreferrer"
-                className="btn-magnetic rounded-full bg-crimson px-5 py-2.5 text-[12px] font-semibold uppercase tracking-[0.22em] text-cream transition-colors hover:text-cocoa"
-              >
-                Order on WhatsApp
+  return (
+    <header
+      className={`fixed inset-x-0 top-0 z-50 bg-cream transition-shadow duration-300 ${
+        scrolled && !open ? "shadow-[0_1px_0_0_var(--line)]" : ""
+      }`}
+    >
+      <nav className="wrap flex h-[68px] items-center justify-between gap-6" aria-label="Main">
+        <a href="#top" onClick={() => setOpen(false)} className="flex items-center gap-2.5 text-crimson">
+          <SecretTap>
+            <Hibiscus className="h-9 w-9" draw={false} strokeWidth={5} />
+          </SecretTap>
+          <span className="text-[15px] font-semibold uppercase tracking-[0.2em]">Citta Comida</span>
+        </a>
+
+        <ul className="hidden items-center gap-7 lg:flex">
+          {links.map((l) => (
+            <li key={l.href}>
+              <a href={l.href} className="link-draw py-1 text-[15px] font-medium text-cocoa">
+                {l.label}
               </a>
             </li>
-          </ul>
+          ))}
+        </ul>
 
+        <div className="flex items-center gap-2">
+          <a href={WA_URL} target="_blank" rel="noreferrer" className="btn btn-solid hidden !min-h-[42px] !px-5 !text-[14px] sm:inline-flex">
+            <WhatsAppIcon className="h-4 w-4" />
+            Order on WhatsApp
+          </a>
           <button
+            type="button"
             onClick={() => setOpen((v) => !v)}
-            aria-label="Menu"
-            className="flex h-10 w-10 flex-col items-center justify-center gap-1.5 md:hidden"
+            aria-expanded={open}
+            aria-controls="mobile-menu"
+            aria-label={open ? "Close menu" : "Open menu"}
+            className="flex h-11 w-11 items-center justify-center lg:hidden"
           >
-            <span className={`h-px w-6 transition-all ${open ? "translate-y-[3.5px] rotate-45 bg-cream" : "bg-cocoa"}`} />
-            <span className={`h-px w-6 transition-all ${open ? "-translate-y-[3.5px] -rotate-45 bg-cream" : "bg-cocoa"}`} />
+            <span className="relative block h-3 w-6">
+              <span className={`absolute left-0 top-0 h-[1.5px] w-6 bg-cocoa transition-transform ${open ? "translate-y-[5px] rotate-45" : ""}`} />
+              <span className={`absolute bottom-0 left-0 h-[1.5px] w-6 bg-cocoa transition-transform ${open ? "-translate-y-[5px] -rotate-45" : ""}`} />
+            </span>
           </button>
-        </nav>
-      </motion.header>
+        </div>
+      </nav>
 
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            initial={{ clipPath: "circle(0% at 100% 0%)" }}
-            animate={{ clipPath: "circle(150% at 100% 0%)" }}
-            exit={{ clipPath: "circle(0% at 100% 0%)" }}
-            transition={{ duration: 0.7, ease: [0.76, 0, 0.24, 1] }}
-            className="fixed inset-0 z-40 flex flex-col items-center justify-center gap-7 bg-crimson text-cream md:hidden"
-          >
-            {links.map((l, i) => (
-              <motion.a
-                key={l.href}
-                href={l.href}
-                onClick={() => setOpen(false)}
-                initial={{ y: 30, opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                transition={{ delay: 0.3 + i * 0.08 }}
-                className="font-display text-5xl"
-              >
+      <div
+        id="mobile-menu"
+        hidden={!open}
+        className="fixed inset-x-0 bottom-0 top-[68px] overflow-y-auto bg-cream lg:hidden"
+      >
+        <ul className="wrap flex flex-col border-t border-line pt-4">
+          {links.map((l) => (
+            <li key={l.href} className="border-b border-line">
+              <a href={l.href} onClick={() => setOpen(false)} className="font-display flex min-h-16 items-center text-4xl text-cocoa">
                 {l.label}
-              </motion.a>
-            ))}
-            <a
-              href="https://wa.me/919004439235"
-              className="mt-6 rounded-full border border-cream/60 px-6 py-3 text-xs font-semibold uppercase tracking-[0.25em]"
-            >
-              Order on WhatsApp
-            </a>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <div className="wrap mt-8 pb-10">
+          <a href={WA_URL} target="_blank" rel="noreferrer" className="btn btn-solid w-full">
+            <WhatsAppIcon className="h-4 w-4" />
+            Order on WhatsApp
+          </a>
+        </div>
+      </div>
+    </header>
   );
 }
