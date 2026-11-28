@@ -5,6 +5,7 @@ import { useLenis } from "lenis/react";
 import { products, type Category } from "@/data/products";
 import { gsap, MQ, ScrollTrigger, useGSAP } from "@/lib/motion";
 import BakeCard from "./BakeCard";
+import { sized } from "@/lib/site";
 import Hibiscus from "./Hibiscus";
 
 const chapters: { id: Category; label: string }[] = [
@@ -239,18 +240,48 @@ export default function Menu() {
           {groups.map((g, gi) => (
             <div key={g.id} className="contents">
               <div
-                className="menu-item menu-chapter flex w-[70vw] shrink-0 snap-center flex-col justify-between bg-crimson p-6 text-cream md:w-[40vw] lg:h-[min(56vh,540px)] lg:w-[min(40vh,390px)] lg:p-8"
+                className="menu-item menu-chapter relative flex w-[70vw] shrink-0 snap-center flex-col overflow-hidden bg-crimson p-5 text-cream md:w-[40vw] lg:h-[min(56vh,540px)] lg:w-[min(42vh,410px)] lg:p-7"
                 data-chapter={gi}
                 data-count={g.items.length}
               >
-                <Hibiscus className="h-12 w-12 text-gold" draw={false} strokeWidth={4} />
-                <div>
+                {/* a large faint flower in the corner, like the box */}
+                <Hibiscus className="pointer-events-none absolute -right-10 -top-10 h-48 w-48 text-gold/15" draw={false} strokeWidth={2} />
+                <div className="relative flex items-baseline justify-between">
+                  <span className="font-display text-[2.6rem] leading-none text-gold">{String(gi + 1).padStart(2, "0")}</span>
+                  <span className="text-[13px] font-semibold uppercase tracking-[0.18em] text-cream/70">Chapter</span>
+                </div>
+
+                {/* a fan of this chapter's real photos */}
+                <div className="relative my-3 min-h-0 flex-1" aria-hidden="true">
+                  {g.items.slice(0, 3).map((p, k) => (
+                    <span
+                      key={p.slug}
+                      className="absolute top-1/2 block aspect-square w-[52%] border-[5px] border-cream bg-sand shadow-[0_18px_30px_-16px_rgba(0,0,0,0.6)]"
+                      style={{
+                        left: ["4%", "44%", "24%"][k],
+                        transform: `translateY(${["-58%", "-40%", "-46%"][k]}) rotate(${[-8, 7, -1][k]}deg)`,
+                        zIndex: [1, 2, 3][k],
+                      }}
+                    >
+                      <img src={sized(p.image, 400)} alt="" loading="lazy" className="h-full w-full object-cover" />
+                    </span>
+                  ))}
+                </div>
+
+                <div className="relative">
                   <p className="overflow-hidden text-[15px] font-semibold text-gold">
                     <span className="chapter-line block">{g.items.length} bakes</span>
                   </p>
-                  <h3 className="font-display mt-2 overflow-hidden text-[clamp(2.6rem,4vw,3.6rem)] leading-[0.95]">
+                  <h3 className="font-display mt-1 overflow-hidden text-[clamp(2.2rem,3.6vw,3.2rem)] leading-[0.95]">
                     <span className="chapter-line block">{g.label}</span>
                   </h3>
+                  <p className="mt-2.5 line-clamp-2 text-[14px] leading-snug text-cream/75">
+                    {g.items
+                      .slice(0, 3)
+                      .map((p) => p.name)
+                      .join(", ")}
+                    {g.items.length > 3 ? ` and ${g.items.length - 3} more` : ""}
+                  </p>
                 </div>
               </div>
               {g.items.map((p) => {
