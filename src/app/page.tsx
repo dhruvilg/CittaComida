@@ -1,6 +1,7 @@
 import Nav from "@/components/Nav";
 import Hero from "@/components/Hero";
 import Menu from "@/components/Menu";
+import CakeSection from "@/components/cake/CakeSection";
 import Ingredients from "@/components/Ingredients";
 import Meaning from "@/components/Meaning";
 import Story from "@/components/Story";
@@ -23,6 +24,7 @@ export default function Home() {
       <main>
         <Hero />
         <Menu />
+        <CakeSection />
         <Ingredients />
         <Meaning />
         <Story />
