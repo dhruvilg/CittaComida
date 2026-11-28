@@ -274,7 +274,8 @@ export function createCakeScene(canvas: HTMLCanvasElement, opts: { mobile: boole
     const dist = (6.8 + explode * 4) * fit;
     const elev = 0.42 - explode * 0.16;
     // on narrow screens slide the cake left while it's apart, so the labels fit on the right
-    const shift = narrow ? explode * 0.95 : explode * 0.35;
+    const halfW = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * dist * aspect;
+    const shift = explode * halfW * (narrow ? 0.4 : 0.12);
     look.x = shift;
     camera.position.set(shift, look.y + dist * Math.sin(elev), dist * Math.cos(elev));
     camera.lookAt(look);

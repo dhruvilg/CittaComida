@@ -48,6 +48,8 @@ export default function CakeSection() {
         const node = labelRefs.current[l.key];
         if (!node) return;
         node.style.transform = `translate3d(${Math.round(l.x)}px, ${Math.round(l.y)}px, 0) translateY(-50%)`;
+        // never run past the edge: wrap into the space that's left
+        node.style.maxWidth = `${Math.max(90, Math.round((canvas.current?.clientWidth ?? 0) - l.x - 12))}px`;
         node.style.opacity = String(l.opacity);
       });
     };
@@ -181,7 +183,7 @@ export default function CakeSection() {
                     className="absolute left-0 top-0 flex items-center gap-3 opacity-0 will-change-transform"
                   >
                     <span className="h-px w-[clamp(18px,4vw,56px)] bg-cocoa/40" />
-                    <span className="whitespace-nowrap">
+                    <span className="min-w-0 leading-tight lg:whitespace-nowrap">
                       <span className={`block text-[clamp(13px,1.3vw,17px)] font-semibold text-cocoa ${LABELS[k].short ? "max-sm:hidden" : ""}`}>{LABELS[k].name}</span>
                       {LABELS[k].short && <span className="block text-[13px] font-semibold text-cocoa sm:hidden">{LABELS[k].short}</span>}
                       <span className="block text-[clamp(11px,1vw,14px)] text-cocoa-soft max-sm:hidden">{LABELS[k].note}</span>
