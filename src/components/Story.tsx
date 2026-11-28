@@ -46,7 +46,7 @@ export default function Story() {
               src={sized(a.imageAlt ?? a.image, 1200)}
               srcSet={srcSet(a.imageAlt ?? a.image, [600, 900, 1300])}
               sizes="(min-width: 768px) 55vw, 100vw"
-              alt={`${a.name}, fresh from the oven`}
+              alt={`${a.name}, torn open to show the pesto swirl`}
               loading="lazy"
               className="zoom"
             />
@@ -55,14 +55,7 @@ export default function Story() {
             <img src={sized(b.image, 700)} srcSet={srcSet(b.image, [400, 700])} sizes="(min-width: 768px) 27vw, 50vw" alt={b.name} loading="lazy" className="zoom" />
           </div>
           <div className="photo aspect-square">
-            <img
-              src={sized(b.imageAlt ?? b.image, 700)}
-              srcSet={srcSet(b.imageAlt ?? b.image, [400, 700])}
-              sizes="(min-width: 768px) 27vw, 50vw"
-              alt={`${b.name}, sliced to show the chocolate swirl`}
-              loading="lazy"
-              className="zoom"
-            />
+            <img src={sized(a.image, 700)} srcSet={srcSet(a.image, [400, 700])} sizes="(min-width: 768px) 27vw, 50vw" alt={`${a.name} with basil and olive oil`} loading="lazy" className="zoom" />
           </div>
         </div>
       </div>
