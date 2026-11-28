@@ -8,7 +8,11 @@ import { WhatsAppIcon } from "./icons";
 export default function MobileBar({ orderHref = WA_URL, menuHref = "#menu", label = "Order on WhatsApp" }: { orderHref?: string; menuHref?: string; label?: string }) {
   const [show, setShow] = useState(false);
   useEffect(() => {
-    const onScroll = () => setShow(window.scrollY > window.innerHeight * 0.7);
+    // on the homepage, wait until the menu arrives (the hero has its own buttons)
+    const onScroll = () => {
+      const menu = document.getElementById("menu");
+      setShow(menu ? menu.getBoundingClientRect().top < window.innerHeight * 0.6 : window.scrollY > window.innerHeight * 0.7);
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
