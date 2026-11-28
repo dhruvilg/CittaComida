@@ -19,7 +19,7 @@ export default function BakeCard({
   sizes?: string;
 }) {
   return (
-    <TransitionLink href={`/bakes/${p.slug}`} className={`bake-card group block ${className}`} data-cursor="View">
+    <TransitionLink href={`/bakes/${p.slug}`} className={`bake-card group ${className.includes("flex") ? "" : "block"} ${className}`} data-cursor="View">
       <span className={`photo relative block ${imgClass}`}>
         <img
           data-morph
