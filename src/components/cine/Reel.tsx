@@ -90,12 +90,14 @@ export default function Reel() {
             start: "top top",
             end: () => "+=" + window.innerHeight * (desktop ? 6 : 5),
             pin: true,
+            anticipatePin: 1,
+            invalidateOnRefresh: true,
             scrub: 0.8,
             snap: {
               snapTo: "labels",
               inertia: false,
               duration: { min: 0.25, max: 0.7 },
-              delay: 0.08,
+              delay: desktop ? 0.08 : 0.3,
               ease: "power2.inOut",
             },
             onUpdate: (self) => {
@@ -158,7 +160,7 @@ export default function Reel() {
   );
 
   return (
-    <section ref={root} id="signature" aria-labelledby="reel-title" className="relative h-[100svh] min-h-[600px] overflow-hidden bg-cream motion-reduce:h-auto">
+    <section ref={root} id="signature" aria-labelledby="reel-title" className="relative h-[100svh] min-h-[600px] overflow-hidden bg-cocoa supports-[height:100lvh]:h-[100lvh] motion-reduce:h-auto">
       <h2 id="reel-title" className="sr-only">
         Signature bakes
       </h2>
@@ -182,7 +184,7 @@ export default function Reel() {
             {/* soft shade at the foot so the words read over any photograph */}
             <div
               aria-hidden="true"
-              className="absolute inset-0 bg-[linear-gradient(to_top,rgba(42,26,20,0.82)_0%,rgba(42,26,20,0.35)_38%,transparent_62%),linear-gradient(to_bottom,rgba(42,26,20,0.35),transparent_22%)]"
+              className="absolute inset-0 bg-[linear-gradient(to_top,rgba(42,26,20,0.92)_0%,rgba(42,26,20,0.7)_30%,rgba(42,26,20,0.25)_55%,transparent_72%),linear-gradient(to_bottom,rgba(42,26,20,0.35),transparent_22%)]"
             />
 
             <div className="absolute inset-x-0 bottom-0">
@@ -205,7 +207,7 @@ export default function Reel() {
 
               {/* what it is, and the box */}
               <div className="rs-card">
-                <div className="wrap pb-24 lg:flex lg:items-end lg:justify-between lg:gap-10 lg:pb-12" inert={live && scene !== i}>
+                <div className="wrap pb-[calc(100lvh-100svh+6rem)] lg:flex lg:items-end lg:justify-between lg:gap-10 lg:pb-12" inert={live && scene !== i}>
                   <div className="max-w-xl text-cream">
                     <p className="text-[14px] font-semibold uppercase tracking-[0.2em] text-gold">{p.tags.slice(0, 3).join(" · ")}</p>
                     <p className="font-display-italic mt-2 text-[clamp(1.25rem,2vw,1.75rem)] leading-snug text-cream/90">{p.tagline}</p>

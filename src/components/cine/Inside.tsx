@@ -60,7 +60,7 @@ export default function Inside() {
   );
 
   return (
-    <section ref={root} id="inside" aria-labelledby="inside-title" className="relative h-[100svh] min-h-[600px] overflow-hidden bg-paper text-cocoa motion-reduce:h-auto">
+    <section ref={root} id="inside" aria-labelledby="inside-title" className="relative h-[100svh] min-h-[600px] overflow-hidden bg-paper text-cocoa supports-[height:100lvh]:h-[100lvh] motion-reduce:h-auto">
       {RULES.map((r, i) => (
         <div key={r.out} aria-hidden="true" className={`in-bg absolute inset-0 motion-reduce:hidden ${i === 0 ? "" : ""}`}>
           <img src={sized(r.p.image, 1400)} alt="" className="h-full w-full object-cover opacity-50" loading="lazy" />
