@@ -244,19 +244,36 @@ export default function Intro() {
     };
   }, []);
 
-  // entrance: waits for the curtain to lift, then builds the hero
+  // entrance: waits for the curtain to lift, then builds the hero; then the bake word keeps changing
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
       mm.add({ any: MQ.desktop, m: MQ.mobile }, () => {
+        const words = gsap.utils.toArray<HTMLElement>(".in-word");
+        gsap.set(words.slice(1), { yPercent: 110, autoAlpha: 1 });
+        const cycle = gsap.timeline({ paused: true, repeat: -1, defaults: { duration: 0.6, ease: "expo.inOut" } });
+        words.forEach((w, i) => {
+          const nx = words[(i + 1) % words.length];
+          cycle
+            .to(w, { yPercent: -110 }, i * 2 + 1.6)
+            .fromTo(nx, { yPercent: 110 }, { yPercent: 0, immediateRender: false }, i * 2 + 1.6);
+        });
+
         const tl = gsap
-          .timeline({ paused: true, defaults: { ease: "expo.out" } })
+          .timeline({ paused: true, defaults: { ease: "expo.out" }, onComplete: () => cycle.play() })
           .from(".in-char", { yPercent: 120, rotate: 8, duration: 1.2, stagger: 0.025 })
-          .from(".in-frame", { clipPath: "inset(100% 0% 0% 0% round 10px)", duration: 1.5, ease: "power4.inOut" }, 0.1)
-          .from(".in-frame img", { scale: 1.3, duration: 2, ease: "power3.out" }, 0.1)
+          .from(".in-frame", { clipPath: "inset(100% 0% 0% 0% round 12px)", duration: 1.5, ease: "power4.inOut" }, 0.15)
+          .from(".in-frame img", { scale: 1.3, duration: 2, ease: "power3.out" }, 0.15)
+          .fromTo(".in-fan-l", { xPercent: 0, rotation: 0, autoAlpha: 0 }, { xPercent: -24, rotation: -9, autoAlpha: 1, duration: 1.3, ease: "back.out(1.6)" }, 0.95)
+          .fromTo(".in-fan-r", { xPercent: 0, rotation: 0, autoAlpha: 0 }, { xPercent: 24, rotation: 8, autoAlpha: 1, duration: 1.3, ease: "back.out(1.6)" }, 1.05)
           .from(".in-glow", { scale: 0.6, opacity: 0, duration: 1.8, ease: "power2.out" }, 0)
           .from(".in-fade", { y: 26, autoAlpha: 0, duration: 0.9, stagger: 0.08 }, 0.55)
+          .from(".in-band", { yPercent: 160, rotation: 0, duration: 1.2, ease: "expo.out" }, 0.9)
           .from(".in-petal", { y: -120, rotate: -90, opacity: 0, duration: 1.6, stagger: 0.12, ease: "power2.out" }, 0.4);
+
+        // the two bakes behind the cake fan a little wider as you scroll away
+        gsap.to(".in-fans", { scale: 1.06, y: -20, ease: "none", scrollTrigger: { trigger: root.current, start: "top top", end: "bottom top", scrub: true } });
+
         const play = () => tl.play();
         if (window.__ccOpened) play();
         else window.addEventListener("cc:open", play, { once: true });
@@ -267,22 +284,38 @@ export default function Intro() {
     { scope: root },
   );
 
+  const chars = (text: string) =>
+    text.split("").map((c, i) => (
+      <span key={i} className="in-char inline-block">
+        {c === " " ? " " : c}
+      </span>
+    ));
   const line = (text: string, cls = "") => (
     <span className="block overflow-hidden pb-[0.06em]">
       <span className={`block ${cls}`} aria-hidden="true">
-        {text.split("").map((c, i) => (
-          <span key={i} className="in-char inline-block">
-            {c === " " ? " " : c}
-          </span>
-        ))}
+        {chars(text)}
       </span>
     </span>
   );
 
+  const fan = (p: (typeof products)[number], side: "l" | "r") => (
+    <div
+      aria-hidden="true"
+      className={`in-fan-${side} absolute inset-y-[10%] w-[72%] overflow-hidden rounded-[12px] border-[5px] border-white shadow-[0_30px_60px_-30px_rgba(42,26,20,0.55)] ${side === "l" ? "left-[14%]" : "right-[14%]"}`}
+      style={{ transform: side === "l" ? "translateX(-24%) rotate(-9deg)" : "translateX(24%) rotate(8deg)" }}
+    >
+      <img src={sized(p.image, 600)} alt="" className="h-full w-full object-cover" />
+    </div>
+  );
+  const babka = products.find((p) => p.slug === "babka")!;
+  const lemon = products.find((p) => p.slug === "lemon-raspberry-cheesecake")!;
+
+  const band = ["No refined sugar", "No maida", "100% eggless", "Real couverture", "Whole wheat", "Baked fresh in Andheri", "Delivered across Mumbai"];
+
   return (
-    <section ref={root} id="top" className="relative overflow-hidden bg-cream pb-16 pt-[96px] text-cocoa lg:flex lg:min-h-[100svh] lg:items-center lg:pb-10 lg:pt-[84px]">
+    <section ref={root} id="top" className="relative overflow-hidden bg-cream pt-[84px] text-cocoa lg:flex lg:min-h-[100svh] lg:flex-col lg:justify-center lg:pt-[84px]">
       {/* warm light behind the cake */}
-      <div aria-hidden="true" className="in-glow pointer-events-none absolute inset-0 bg-[radial-gradient(55%_55%_at_72%_55%,rgba(242,217,208,0.95),transparent_70%),radial-gradient(35%_35%_at_72%_50%,rgba(201,162,78,0.18),transparent_70%)]" />
+      <div aria-hidden="true" className="in-glow pointer-events-none absolute inset-0 bg-[radial-gradient(60%_45%_at_50%_58%,rgba(242,217,208,0.95),transparent_70%)] lg:bg-[radial-gradient(55%_55%_at_72%_55%,rgba(242,217,208,0.95),transparent_70%),radial-gradient(35%_35%_at_72%_50%,rgba(201,162,78,0.18),transparent_70%)]" />
       {/* a few petals drifting down from the logo flower */}
       {[
         "left-[8%] top-[18%] h-6 w-6 rotate-12",
@@ -294,63 +327,70 @@ export default function Intro() {
           <path d="M10 30 C 2 22, 0 10, 6 3 C 9 0, 12 0, 14 3 C 20 10, 18 22, 10 30 Z" />
         </svg>
       ))}
-      <div className="wrap relative grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
-        <div className="lg:col-span-6">
-          <p className="in-fade text-[14px] font-semibold uppercase tracking-[0.24em] text-crimson">Citta Comida · Andheri, Mumbai</p>
-          <h1 className="font-display mt-4 text-[clamp(3.1rem,7.6vw,7.6rem)] leading-[0.9]" aria-label="Healthier eggless bakes from Andheri.">
+      <div className="wrap relative grid grid-cols-1 items-center gap-x-12 gap-y-6 lg:grid-cols-12 lg:grid-rows-[auto_auto]">
+        {/* the headline; on a phone the cake comes straight after it */}
+        <div className="relative z-10 pt-4 lg:col-span-6 lg:self-end lg:pt-0">
+          <p className="in-fade text-[13px] font-semibold uppercase tracking-[0.24em] text-crimson md:text-[14px]">Citta Comida · Andheri, Mumbai</p>
+          <h1 className="font-display mt-3 text-[clamp(3rem,6.6vw,6.6rem)] leading-[0.9] md:mt-4" aria-label="Healthier eggless bakes from Andheri.">
             {line("Healthier")}
-            {line("eggless bakes", "font-display-italic text-crimson")}
+            <span className="block overflow-hidden pb-[0.06em]" aria-hidden="true">
+              <span className="font-display-italic block whitespace-nowrap text-crimson">
+                {chars("eggless ")}
+                {/* the bake keeps changing: bakes, cakes, cookies, babka, brownies */}
+                <span className="relative inline-grid overflow-hidden align-bottom">
+                  {["bakes", "cakes", "cookies", "babka", "brownies"].map((w, i) => (
+                    <span key={w} className={`in-word col-start-1 row-start-1 inline-block ${i === 0 ? "in-char" : "invisible"}`}>
+                      {w}
+                    </span>
+                  ))}
+                </span>
+              </span>
+            </span>
             {line("from Andheri.")}
           </h1>
-          <p className="in-fade mt-6 max-w-md text-[17px] leading-relaxed text-cocoa-soft md:text-lg">
-            No refined sugar. No maida. Real couverture. Rub the ganache on our Dark Forest, throw a few bakes around, then build a box
-            and send it to us on WhatsApp.
-          </p>
-          <div className="in-fade mt-8 flex flex-wrap gap-3">
-            <a href="#build" className="btn btn-solid">
-              Build your box
-            </a>
-            <a href={WA_URL} target="_blank" rel="noreferrer" className="btn btn-quiet">
-              <WhatsAppIcon className="h-[18px] w-[18px]" />
-              Order on WhatsApp
-            </a>
-          </div>
         </div>
 
-        <div className="lg:col-span-6">
-          <div
-            ref={frame}
-            className="in-frame relative mx-auto aspect-[700/1048] w-full max-w-[min(100%,calc((100svh-150px)*0.668))] overflow-hidden rounded-[10px] shadow-[0_40px_100px_-30px_rgba(142,27,27,0.55)] max-lg:max-w-[340px]"
-          >
-            <img
-              src={sized(PHOTO, 1200)}
-              srcSet={srcSet(PHOTO, [600, 900, 1200, 1600])}
-              sizes="(min-width: 1024px) 40vw, 90vw"
-              alt={`Our ${df.name}: sour cherries, piped vanilla chantilly and a glossy ganache coat`}
-              fetchPriority="high"
-              className="absolute inset-0 h-full w-full object-cover"
-            />
-            <canvas ref={cover} aria-hidden="true" className="absolute inset-0 h-full w-full cursor-crosshair touch-pan-y" />
-            <canvas ref={dust} aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full" />
-
-            {!started && !revealed && (
-              <span aria-hidden="true" className="pointer-events-none absolute left-1/2 top-[44%] h-16 w-16 -translate-x-1/2 -translate-y-1/2 animate-ping rounded-full border-2 border-gold/60 motion-reduce:hidden" />
-            )}
-
-            {/* when the cake is out: what it is, and the box */}
+        {/* the cake under its ganache, with two more bakes fanned out behind it */}
+        <div className="lg:col-span-6 lg:col-start-7 lg:row-span-2 lg:row-start-1">
+          <div className="relative mx-auto w-full max-w-[min(100%,calc((100svh-230px)*0.668))] max-lg:max-w-[min(72vw,300px)]">
+            <div className="in-fans pointer-events-none absolute inset-0">
+              {fan(babka, "l")}
+              {fan(lemon, "r")}
+            </div>
             <div
-              className={`absolute inset-x-3 bottom-3 rounded-[10px] bg-cream/92 p-4 text-cocoa shadow-lg backdrop-blur-md transition-all duration-700 sm:inset-x-4 sm:bottom-4 ${
-                revealed ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-6 opacity-0"
-              }`}
-              inert={!revealed}
+              ref={frame}
+              className="in-frame relative aspect-[700/1048] w-full overflow-hidden rounded-[12px] border-[5px] border-white shadow-[0_40px_100px_-30px_rgba(142,27,27,0.6)]"
             >
-              <p className="font-display text-2xl leading-tight">There it is. Our {df.name}.</p>
-              <p className="text-[14px] text-cocoa-soft">Sour cherries, vanilla chantilly, couverture · {df.price}</p>
-              <div className="mt-3 flex flex-wrap gap-2">
-                <AddToBox slug={df.slug} className="!min-h-11 !px-4 !text-[14px]" from={() => frame.current} />
-                <Link href={`/bakes/${df.slug}`} className="btn btn-quiet !min-h-11 !px-4 !text-[14px]">
-                  See the bake
-                </Link>
+              <img
+                src={sized(PHOTO, 1200)}
+                srcSet={srcSet(PHOTO, [600, 900, 1200, 1600])}
+                sizes="(min-width: 1024px) 40vw, 80vw"
+                alt={`Our ${df.name}: sour cherries, piped vanilla chantilly and a glossy ganache coat`}
+                fetchPriority="high"
+                className="absolute inset-0 h-full w-full object-cover"
+              />
+              <canvas ref={cover} aria-hidden="true" className="absolute inset-0 h-full w-full cursor-crosshair touch-pan-y" />
+              <canvas ref={dust} aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full" />
+
+              {!started && !revealed && (
+                <span aria-hidden="true" className="pointer-events-none absolute left-1/2 top-[44%] h-16 w-16 -translate-x-1/2 -translate-y-1/2 animate-ping rounded-full border-2 border-gold/60 motion-reduce:hidden" />
+              )}
+
+              {/* when the cake is out: what it is, and the box */}
+              <div
+                className={`absolute inset-x-2 bottom-2 rounded-[10px] bg-cream/92 p-3.5 text-cocoa shadow-lg backdrop-blur-md transition-all duration-700 sm:inset-x-4 sm:bottom-4 sm:p-4 ${
+                  revealed ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-6 opacity-0"
+                }`}
+                inert={!revealed}
+              >
+                <p className="font-display text-[22px] leading-tight sm:text-2xl">There it is. Our {df.name}.</p>
+                <p className="text-[13px] text-cocoa-soft sm:text-[14px]">Sour cherries, vanilla chantilly · {df.price}</p>
+                <div className="mt-2.5 flex flex-wrap gap-2">
+                  <AddToBox slug={df.slug} className="!min-h-11 !px-4 !text-[14px]" from={() => frame.current} />
+                  <Link href={`/bakes/${df.slug}`} className="btn btn-quiet !min-h-11 !px-4 !text-[14px]">
+                    See the bake
+                  </Link>
+                </div>
               </div>
             </div>
           </div>
@@ -358,13 +398,49 @@ export default function Intro() {
             <button
               type="button"
               onClick={() => revealRef.current()}
-              className={`in-fade text-[14px] font-medium text-cocoa-soft underline-offset-4 hover:text-cocoa hover:underline ${revealed ? "invisible" : ""}`}
+              className={`in-fade min-h-11 text-[14px] font-medium text-cocoa-soft underline-offset-4 hover:text-cocoa hover:underline ${revealed ? "invisible" : ""}`}
             >
               Can&apos;t rub? Show me the cake
             </button>
           </div>
         </div>
+
+        {/* the promise and the two ways to order */}
+        <div className="relative z-10 lg:col-span-6 lg:self-start">
+          <p className="in-fade max-w-md text-[17px] leading-relaxed text-cocoa-soft md:text-lg">
+            No refined sugar. No maida. Real couverture. Rub the ganache off our Dark Forest, throw a few bakes around, then pack a box and send it to us on
+            WhatsApp.
+          </p>
+          <div className="in-fade mt-6 flex flex-wrap gap-3 md:mt-8">
+            <a href="#build" className="btn btn-solid">
+              Pack your box
+            </a>
+            <a href={WA_URL} target="_blank" rel="noreferrer" className="btn btn-quiet">
+              <WhatsAppIcon className="h-[18px] w-[18px]" />
+              Order on WhatsApp
+            </a>
+          </div>
+        </div>
       </div>
+
+      {/* a ribbon of promises running across the foot of the hero */}
+      <div aria-hidden="true" className="in-band relative -mx-[5%] mt-12 w-[110%] -rotate-2 bg-crimson py-3 text-cream shadow-[0_20px_40px_-24px_rgba(142,27,27,0.7)] lg:mt-10">
+        <div className="marquee flex w-max items-center">
+          {[0, 1].map((k) => (
+            <div key={k} className="flex shrink-0 items-center">
+              {band.map((t) => (
+                <span key={t} className="flex items-center whitespace-nowrap px-5 text-[15px] font-semibold uppercase tracking-[0.18em] md:text-[16px]">
+                  {t}
+                  <svg viewBox="0 0 20 30" className="ml-10 h-4 w-3 text-gold" fill="currentColor">
+                    <path d="M10 30 C 2 22, 0 10, 6 3 C 9 0, 12 0, 14 3 C 20 10, 18 22, 10 30 Z" />
+                  </svg>
+                </span>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="h-10 lg:h-6" />
     </section>
   );
 }

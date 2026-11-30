@@ -315,3 +315,18 @@ dialog.sheet[open] {
 .slot-land {
   animation: slot-land 0.4s cubic-bezier(0.3, 1.4, 0.5, 1) 0.5s both;
 }
+
+/* the ribbon of promises under the hero */
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.marquee {
+  animation: marquee 38s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee {
+    animation: none;
+  }
+}
