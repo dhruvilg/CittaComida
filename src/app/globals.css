@@ -296,3 +296,22 @@ dialog.sheet[open] {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* a bake landing in its paper cup (after its flight from the shelf) */
+@keyframes slot-land {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+.slot-land {
+  animation: slot-land 0.4s cubic-bezier(0.3, 1.4, 0.5, 1) 0.5s both;
+}
