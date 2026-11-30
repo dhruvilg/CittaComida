@@ -5,8 +5,9 @@ import { InstagramIcon, WhatsAppIcon } from "./icons";
 
 const links = [
   { href: "/#menu", label: "Menu" },
-  { href: "/#ingredients", label: "What's inside" },
-  { href: "/#story", label: "Our kitchen" },
+  { href: "/#build", label: "Build a box" },
+  { href: "/#inside", label: "What's inside" },
+  { href: "/#kitchen", label: "Our kitchen" },
   { href: "/#order", label: "How to order" },
   { href: "/careers", label: "Careers" },
 ];

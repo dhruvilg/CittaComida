@@ -4,6 +4,8 @@ import "@fontsource/instrument-serif/latin-400-italic.css";
 import "@fontsource-variable/hanken-grotesk/wght.css";
 import "lenis/dist/lenis.css";
 import "./globals.css";
+import { BoxProvider } from "@/lib/box";
+import BoxDrawer from "@/components/box/BoxDrawer";
 
 export const metadata: Metadata = {
   title: "Citta Comida — Eggless, healthier bakery in Andheri, Mumbai",
@@ -19,7 +21,7 @@ export const metadata: Metadata = {
   },
 };
 
-export const viewport: Viewport = { themeColor: "#fbf6ee" };
+export const viewport: Viewport = { themeColor: "#120a07" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
@@ -27,7 +29,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <link rel="preconnect" href="https://cdn.shopify.com" />
       </head>
-      <body className="flex min-h-full flex-col">{children}</body>
+      <body className="flex min-h-full flex-col">
+        <BoxProvider>
+          {children}
+          <BoxDrawer />
+        </BoxProvider>
+      </body>
     </html>
   );
 }

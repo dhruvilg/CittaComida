@@ -8,7 +8,7 @@ import { gsap, MQ, useGSAP } from "@/lib/motion";
 import SmoothScroll from "./motion/SmoothScroll";
 import Nav from "./Nav";
 import Footer from "./Footer";
-import MobileBar from "./MobileBar";
+import AddToBox from "./box/AddToBox";
 import BakeCard from "./BakeCard";
 import { ArrowIcon, WhatsAppIcon } from "./icons";
 
@@ -116,7 +116,8 @@ export default function BakeDetail({ slug, related }: { slug: string; related: s
                   </fieldset>
                 )}
                 <div className="bd-rise mt-8 flex flex-col gap-3 sm:flex-row">
-                  <a href={orderLink(p, option)} target="_blank" rel="noreferrer" className="btn btn-solid">
+                  <AddToBox slug={p.slug} className="btn-solid" />
+                  <a href={orderLink(p, option)} target="_blank" rel="noreferrer" className="btn btn-quiet">
                     <WhatsAppIcon className="h-[18px] w-[18px]" />
                     Order this on WhatsApp
                   </a>
@@ -208,7 +209,6 @@ export default function BakeDetail({ slug, related }: { slug: string; related: s
         </main>
         <Footer />
       </div>
-      <MobileBar orderHref={orderLink(p, option)} menuHref="/#menu" label="Order this" />
     </SmoothScroll>
   );
 }

@@ -1,0 +1,276 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { products } from "@/data/products";
+import { sized } from "@/lib/site";
+import type * as Matter from "matter-js";
+
+/**
+ * "26 bakes. Zero eggs." The bakes drop into the section as round photo tokens. Grab one,
+ * throw it, stack them; a quick tap opens that bake's page. On a phone, a drag that starts on
+ * empty space still scrolls the page; one that starts on a bake picks it up.
+ */
+export default function FlingPit() {
+  const wrap = useRef<HTMLDivElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const router = useRouter();
+  const [hover, setHover] = useState<{ name: string; price: string; x: number; y: number } | null>(null);
+  const dropRef = useRef<() => void>(() => {});
+
+  useEffect(() => {
+    const el = wrap.current;
+    const cv = canvas.current;
+    if (!el || !cv) return;
+    let disposed = false;
+    let cleanup = () => {};
+
+    import("matter-js").then((M) => {
+      if (disposed) return;
+      const { Engine, Bodies, Composite, Body, Query, Constraint, Vector } = M;
+      const ctx = cv.getContext("2d")!;
+      const dpr = Math.min(window.devicePixelRatio, 2);
+      const mobile = window.innerWidth < 768;
+      const engine = Engine.create({ gravity: { x: 0, y: 1.1 } });
+      let W = 0;
+      let H = 0;
+      let walls: Matter.Body[] = [];
+
+      const build = () => {
+        W = el.clientWidth;
+        H = el.clientHeight;
+        cv.width = Math.round(W * dpr);
+        cv.height = Math.round(H * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        Composite.remove(engine.world, walls);
+        const t = 200;
+        walls = [
+          Bodies.rectangle(W / 2, H + t / 2, W * 3, t, { isStatic: true }),
+          Bodies.rectangle(-t / 2, H / 2 - H, t, H * 4, { isStatic: true }),
+          Bodies.rectangle(W + t / 2, H / 2 - H, t, H * 4, { isStatic: true }),
+        ];
+        Composite.add(engine.world, walls);
+      };
+      build();
+
+      // the tokens: real photos, each a circle
+      const pool = mobile ? products.slice(0, 16) : products;
+      type Tok = { body: Matter.Body; img: HTMLImageElement; r: number; slug: string; name: string; price: string };
+      const toks: Tok[] = [];
+      const imgs = new Map<string, HTMLImageElement>();
+      pool.forEach((p) => {
+        const im = new Image();
+        im.src = sized(p.image, 300);
+        imgs.set(p.slug, im);
+      });
+
+      const drop = () => {
+        toks.splice(0).forEach((t) => Composite.remove(engine.world, t.body));
+        const base = Math.max(34, Math.min(78, Math.sqrt((W * H) / pool.length) * 0.3));
+        pool.forEach((p, i) => {
+          const r = base * (0.85 + Math.random() * 0.35);
+          const body = Bodies.circle(r + Math.random() * (W - 2 * r), -r - i * (r * 0.9) - Math.random() * 60, r, {
+            restitution: 0.55,
+            friction: 0.08,
+            frictionAir: 0.008,
+            density: 0.0018,
+          });
+          Body.setAngularVelocity(body, (Math.random() - 0.5) * 0.2);
+          toks.push({ body, img: imgs.get(p.slug)!, r, slug: p.slug, name: p.name, price: p.price });
+          Composite.add(engine.world, body);
+        });
+      };
+      dropRef.current = drop;
+
+      // drawing
+      const draw = () => {
+        ctx.clearRect(0, 0, W, H);
+        for (const t of toks) {
+          const { x, y } = t.body.position;
+          if (y < -t.r * 2) continue;
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.rotate(t.body.angle);
+          ctx.shadowColor = "rgba(0,0,0,0.45)";
+          ctx.shadowBlur = 18;
+          ctx.shadowOffsetY = 8;
+          ctx.fillStyle = "#fbf6ee";
+          ctx.beginPath();
+          ctx.arc(0, 0, t.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.shadowColor = "transparent";
+          ctx.beginPath();
+          ctx.arc(0, 0, t.r - 4, 0, Math.PI * 2);
+          ctx.clip();
+          if (t.img.complete && t.img.naturalWidth) {
+            const s = (t.r * 2) / Math.min(t.img.naturalWidth, t.img.naturalHeight);
+            const w = t.img.naturalWidth * s;
+            const h = t.img.naturalHeight * s;
+            ctx.drawImage(t.img, -w / 2, -h / 2, w, h);
+          } else {
+            ctx.fillStyle = "#8e1b1b";
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+      };
+
+      // grabbing and throwing
+      let grab: { c: Matter.Constraint; tok: Tok; x0: number; y0: number; t0: number; id: number } | null = null;
+      const at = (cx: number, cy: number) => {
+        const r = cv.getBoundingClientRect();
+        return { x: cx - r.left, y: cy - r.top };
+      };
+      const hit = (p: { x: number; y: number }) => {
+        const bodies = Query.point(
+          toks.map((t) => t.body),
+          p,
+        );
+        return bodies.length ? toks.find((t) => t.body === bodies[bodies.length - 1]) ?? null : null;
+      };
+      const onDown = (e: PointerEvent) => {
+        const p = at(e.clientX, e.clientY);
+        const tok = hit(p);
+        if (!tok) return;
+        const c = Constraint.create({
+          pointA: p,
+          bodyB: tok.body,
+          pointB: Vector.sub(p, tok.body.position),
+          stiffness: 0.18,
+          damping: 0.08,
+          length: 0,
+        });
+        Composite.add(engine.world, c);
+        grab = { c, tok, x0: p.x, y0: p.y, t0: performance.now(), id: e.pointerId };
+        cv.setPointerCapture(e.pointerId);
+        cv.style.cursor = "grabbing";
+        setHover(null);
+      };
+      const onMove = (e: PointerEvent) => {
+        const p = at(e.clientX, e.clientY);
+        if (grab && e.pointerId === grab.id) {
+          grab.c.pointA = p;
+          return;
+        }
+        if (e.pointerType !== "mouse") return;
+        const tok = hit(p);
+        cv.style.cursor = tok ? "grab" : "default";
+        setHover(tok ? { name: tok.name, price: tok.price, x: p.x, y: p.y - tok.r - 12 } : null);
+      };
+      const onUp = (e: PointerEvent) => {
+        if (!grab || e.pointerId !== grab.id) return;
+        const p = at(e.clientX, e.clientY);
+        const tap = Math.hypot(p.x - grab.x0, p.y - grab.y0) < 6 && performance.now() - grab.t0 < 260;
+        Composite.remove(engine.world, grab.c);
+        const slug = grab.tok.slug;
+        grab = null;
+        cv.style.cursor = "grab";
+        if (tap) router.push(`/bakes/${slug}`);
+      };
+      // a touch that starts on a bake must not scroll the page
+      const onTouchStart = (e: TouchEvent) => {
+        const t = e.touches[0];
+        if (t && hit(at(t.clientX, t.clientY))) e.preventDefault();
+      };
+      cv.addEventListener("pointerdown", onDown);
+      cv.addEventListener("pointermove", onMove);
+      cv.addEventListener("pointerup", onUp);
+      cv.addEventListener("pointercancel", onUp);
+      cv.addEventListener("pointerleave", () => setHover(null));
+      cv.addEventListener("touchstart", onTouchStart, { passive: false });
+
+      // run only while on screen; drop the bakes the first time it's seen
+      let raf = 0;
+      let visible = false;
+      let dropped = false;
+      let last = performance.now();
+      const loop = (now: number) => {
+        raf = requestAnimationFrame(loop);
+        const dt = Math.min(32, now - last);
+        last = now;
+        Engine.update(engine, dt);
+        draw();
+      };
+      const io = new IntersectionObserver(
+        ([e]) => {
+          visible = e.isIntersecting;
+          if (visible) {
+            if (!dropped) {
+              dropped = true;
+              drop();
+              if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+                for (let i = 0; i < 400; i++) Engine.update(engine, 16);
+              }
+            }
+            last = performance.now();
+            if (!raf) raf = requestAnimationFrame(loop);
+          } else {
+            cancelAnimationFrame(raf);
+            raf = 0;
+          }
+        },
+        { threshold: 0.25 },
+      );
+      io.observe(el);
+      const ro = new ResizeObserver(() => build());
+      ro.observe(el);
+
+      cleanup = () => {
+        io.disconnect();
+        ro.disconnect();
+        cancelAnimationFrame(raf);
+        cv.removeEventListener("pointerdown", onDown);
+        cv.removeEventListener("pointermove", onMove);
+        cv.removeEventListener("pointerup", onUp);
+        cv.removeEventListener("pointercancel", onUp);
+        cv.removeEventListener("touchstart", onTouchStart);
+        Engine.clear(engine);
+      };
+    });
+
+    return () => {
+      disposed = true;
+      cleanup();
+    };
+  }, [router]);
+
+  return (
+    <section id="play" aria-labelledby="play-title" className="relative bg-[#120a07] text-cream">
+      <div ref={wrap} className="relative h-[100svh] min-h-[620px] overflow-hidden">
+        {/* the words sit behind the bakes */}
+        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-5 text-center">
+          <p className="text-[14px] font-semibold uppercase tracking-[0.24em] text-gold">Go on, play with your food</p>
+          <h2 id="play-title" className="font-display mt-3 text-[clamp(3.4rem,11vw,11rem)] leading-[0.86] text-cream/90">
+            26 bakes.
+            <br />
+            <span className="font-display-italic text-crimson-soft">Zero eggs.</span>
+          </h2>
+          <p className="mt-5 max-w-sm text-[16px] text-cream/60">Grab a bake and throw it. Stack them. Tap one to open it.</p>
+        </div>
+        <canvas ref={canvas} role="img" aria-label="Round photos of our bakes tumbling into a pile; drag to throw them, tap one to open its page" className="absolute inset-0 h-full w-full touch-pan-y" />
+        {hover && (
+          <div className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-full bg-cream px-3.5 py-1.5 text-[14px] font-semibold text-cocoa shadow-lg" style={{ left: hover.x, top: hover.y }}>
+            {hover.name} <span className="font-normal text-cocoa-soft">· {hover.price}</span>
+          </div>
+        )}
+        <button
+          type="button"
+          onClick={() => dropRef.current()}
+          className="btn absolute bottom-6 left-1/2 z-10 -translate-x-1/2 border border-cream/25 bg-[#120a07]/70 text-cream backdrop-blur hover:border-cream max-md:bottom-24"
+        >
+          Drop them again
+        </button>
+      </div>
+      {/* the same bakes, as links, for keyboards and screen readers */}
+      <ul className="sr-only">
+        {products.map((p) => (
+          <li key={p.slug}>
+            <a href={`/bakes/${p.slug}`}>
+              {p.name}, {p.price}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
