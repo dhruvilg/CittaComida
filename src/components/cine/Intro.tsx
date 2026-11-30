@@ -149,7 +149,7 @@ export default function Intro() {
     };
 
     const brush = (x0: number, y0: number, x1: number, y1: number) => {
-      const r = Math.max(26, W * 0.085);
+      const r = Math.max(30, W * 0.1);
       ctx.globalCompositeOperation = "destination-out";
       const steps = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / (r * 0.35)));
       for (let i = 0; i <= steps; i++) {
@@ -175,7 +175,7 @@ export default function Intro() {
       }
       shed(x1, y1, Math.min(10, 2 + Math.round(Math.hypot(x1 - x0, y1 - y0) / 6)));
       const pct = cleared.reduce((n, v) => n + v, 0) / cleared.length;
-      if (pct > 0.5) melt();
+      if (pct > 0.42) melt();
     };
 
     const melt = () => {
@@ -369,7 +369,7 @@ export default function Intro() {
                 fetchPriority="high"
                 className="absolute inset-0 h-full w-full object-cover"
               />
-              <canvas ref={cover} aria-hidden="true" className="absolute inset-0 h-full w-full cursor-crosshair touch-pan-y" />
+              <canvas ref={cover} aria-hidden="true" className={`absolute inset-0 h-full w-full cursor-crosshair ${revealed ? "touch-pan-y" : "touch-none"}`} />
               <canvas ref={dust} aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full" />
 
               {!started && !revealed && (
