@@ -116,7 +116,7 @@ export default function BakeDetail({ slug, related }: { slug: string; related: s
                   </fieldset>
                 )}
                 <div className="bd-rise mt-8 flex flex-col gap-3 sm:flex-row">
-                  <AddToBox slug={p.slug} className="btn-solid" />
+                  <AddToBox slug={p.slug} />
                   <a href={orderLink(p, option)} target="_blank" rel="noreferrer" className="btn btn-quiet">
                     <WhatsAppIcon className="h-[18px] w-[18px]" />
                     Order this on WhatsApp

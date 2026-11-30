@@ -210,6 +210,14 @@ body {
   animation-duration: 0.45s;
 }
 
+/* the opening curtain fades away on its own if scripts never arrive */
+@keyframes curtain-auto {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
 /* hero entrance, once on load */
 @keyframes enter-up {
   from {

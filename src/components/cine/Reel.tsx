@@ -7,18 +7,20 @@ import { sized, srcSet } from "@/lib/site";
 import { gsap, MQ, useGSAP } from "@/lib/motion";
 import AddToBox from "../box/AddToBox";
 
-const SIX = ["black-dark-forest", "korean-garlic-bun", "lemon-raspberry-cheesecake", "tiramisu", "babka", "see-salt-cookies"].map(
-  (s) => products.find((p) => p.slug === s)!,
+const SIX = ["black-dark-forest", "korean-garlic-bun", "lemon-raspberry-cheesecake", "tiramisu", "babka", "see-salt-cookies"].map((s) =>
+  products.find((p) => p.slug === s)!,
 );
 
 /**
- * Six signature bakes, one scene each. The section pins; each scene's photograph wipes up over the
- * last while the giant name slides across behind it, and the scene holds still long enough to read
- * and to add it to your box.
+ * Six signature bakes as a short film. The stage opens out from a framed picture to the full screen,
+ * then pins. Each new bake opens through an iris from the middle of the last one, with a warm flare,
+ * a slow push-in on the photograph and its name rising letter by letter. Every scene holds still to
+ * read and to add the bake to your box. With reduced motion the six simply stack.
  */
 export default function Reel() {
   const root = useRef<HTMLElement>(null);
   const [scene, setScene] = useState(0);
+  const [live, setLive] = useState(false);
   const sceneRef = useRef(0);
 
   useGSAP(
@@ -27,26 +29,78 @@ export default function Reel() {
       const mm = gsap.matchMedia();
       mm.add({ desktop: MQ.desktop, mobile: MQ.mobile }, (ctx) => {
         const { desktop } = ctx.conditions as { desktop: boolean };
-        const photos = q(".reel-photo");
-        const bgs = q(".reel-bg");
-        const names = q(".reel-name");
-        const copies = q(".reel-copy");
-        gsap.set(photos.slice(1), { clipPath: "inset(100% 0% 0% 0%)" });
-        gsap.set(bgs.slice(1), { autoAlpha: 0 });
-        gsap.set(names.slice(1), { xPercent: 40, autoAlpha: 0 });
-        gsap.set(copies.slice(1), { y: 40, autoAlpha: 0 });
+        setLive(true);
+        const scenes = q(".rs");
+        const imgs = q(".rs-img");
+        const names = scenes.map((s) => s.querySelectorAll(".rs-char"));
+        const cards = q(".rs-card");
+        const flare = q(".rs-flare")[0];
+
+        gsap.set(scenes.slice(1), { clipPath: "circle(0% at 50% 55%)" });
+        gsap.set(cards.slice(1), { y: 40, autoAlpha: 0 });
+        names.slice(1).forEach((n) => gsap.set(n, { yPercent: 115 }));
+
+        // the stage opens out from a framed picture to the whole screen as it arrives
+        gsap.fromTo(
+          q(".rs-stage"),
+          {
+            clipPath: desktop ? "inset(9% 7% 9% 7% round 28px)" : "inset(6% 4% 6% 4% round 20px)",
+          },
+          {
+            clipPath: "inset(0% 0% 0% 0% round 0px)",
+            ease: "none",
+            scrollTrigger: {
+              trigger: root.current,
+              start: "top bottom",
+              end: "top top",
+              scrub: true,
+            },
+          },
+        );
+        gsap.fromTo(
+          imgs[0],
+          { scale: 1.3 },
+          {
+            scale: 1.02,
+            ease: "none",
+            scrollTrigger: {
+              trigger: root.current,
+              start: "top bottom",
+              end: "top top",
+              scrub: true,
+            },
+          },
+        );
+        gsap.from(names[0], {
+          yPercent: 115,
+          stagger: 0.03,
+          duration: 1,
+          ease: "expo.out",
+          scrollTrigger: {
+            trigger: root.current,
+            start: "top 35%",
+            toggleActions: "play none none reverse",
+          },
+        });
 
         const tl = gsap.timeline({
-          defaults: { ease: "power2.inOut" },
+          defaults: { ease: "power3.inOut" },
           scrollTrigger: {
             trigger: root.current,
             start: "top top",
-            end: () => "+=" + window.innerHeight * (desktop ? 5.5 : 4.5),
+            end: () => "+=" + window.innerHeight * (desktop ? 6 : 5),
             pin: true,
-            scrub: 0.7,
-            snap: { snapTo: "labels", inertia: false, duration: { min: 0.2, max: 0.6 }, delay: 0.08, ease: "power1.inOut" },
+            scrub: 0.8,
+            snap: {
+              snapTo: "labels",
+              inertia: false,
+              duration: { min: 0.25, max: 0.7 },
+              delay: 0.08,
+              ease: "power2.inOut",
+            },
             onUpdate: (self) => {
-              const i = Math.min(SIX.length - 1, Math.max(0, Math.round((self.animation?.time() ?? 0) - 0.05)));
+              const t = self.progress * (self.animation?.duration() ?? 0);
+              const i = Math.min(SIX.length - 1, Math.max(0, Math.round(t - 0.1)));
               if (i !== sceneRef.current) {
                 sceneRef.current = i;
                 setScene(i);
@@ -54,23 +108,49 @@ export default function Reel() {
             },
           },
         });
-        tl.addLabel("s0");
-        // every scene: name drifts the whole time it's on
-        names.forEach((n, i) => tl.fromTo(n, { x: 0 }, { x: () => -window.innerWidth * 0.12, ease: "none", duration: 1 }, i));
+        tl.addLabel("s0", 0);
+        // a slow push-in on every photograph while its scene is on
+        imgs.slice(1).forEach((im, k) => tl.fromTo(im, { scale: 1.3 }, { scale: 1, ease: "none", duration: 1.6 }, k + 0.4));
+
         for (let i = 1; i < SIX.length; i++) {
-          const at = i - 0.55;
-          tl.to(photos[i], { clipPath: "inset(0% 0% 0% 0%)", duration: 0.55 }, at)
-            .fromTo(photos[i].querySelector("img"), { scale: 1.25 }, { scale: 1, duration: 0.8 }, at)
-            .to(photos[i - 1], { scale: 0.92, filter: "brightness(0.5)", duration: 0.55 }, at)
-            .to(bgs[i], { autoAlpha: 1, duration: 0.5 }, at)
-            .to(bgs[i - 1], { autoAlpha: 0, duration: 0.5 }, at + 0.1)
-            .to(names[i - 1], { xPercent: -40, autoAlpha: 0, duration: 0.4 }, at)
-            .to(names[i], { xPercent: 0, autoAlpha: 1, duration: 0.5 }, at + 0.1)
-            .to(copies[i - 1], { y: -30, autoAlpha: 0, duration: 0.3 }, at)
-            .to(copies[i], { y: 0, autoAlpha: 1, duration: 0.35 }, at + 0.25)
+          const at = i - 0.6;
+          tl.to(
+            scenes[i],
+            {
+              clipPath: "circle(150% at 50% 55%)",
+              duration: 0.6,
+              ease: "power2.in",
+            },
+            at,
+          )
+            .to(scenes[i - 1], { scale: 0.9, duration: 0.6, ease: "power2.in" }, at)
+            .fromTo(flare, { opacity: 0, scale: 0.4 }, { opacity: 0.9, scale: 1.3, duration: 0.3, ease: "power2.in" }, at + 0.15)
+            .to(flare, { opacity: 0, scale: 1.8, duration: 0.3, ease: "power2.out" }, at + 0.45)
+            .to(
+              names[i - 1],
+              {
+                yPercent: -115,
+                stagger: { amount: 0.08 },
+                duration: 0.25,
+                ease: "power2.in",
+              },
+              at,
+            )
+            .to(
+              names[i],
+              {
+                yPercent: 0,
+                stagger: { amount: 0.12 },
+                duration: 0.3,
+                ease: "expo.out",
+              },
+              at + 0.18,
+            )
+            .to(cards[i - 1], { y: -30, autoAlpha: 0, duration: 0.25 }, at)
+            .to(cards[i], { y: 0, autoAlpha: 1, duration: 0.25, ease: "power3.out" }, at + 0.3)
             .addLabel(`s${i}`, i);
         }
-        tl.to({}, { duration: 0.3 });
+        return () => setLive(false);
       });
       return () => mm.revert();
     },
@@ -78,80 +158,95 @@ export default function Reel() {
   );
 
   return (
-    <section ref={root} id="signature" aria-labelledby="reel-title" className="relative h-[100svh] min-h-[640px] overflow-hidden bg-[#0d0705] text-cream motion-reduce:h-auto">
-      {/* blurred, dimmed copies of each photo light the room */}
-      {SIX.map((p, i) => (
-        <div key={p.slug} aria-hidden="true" className={`reel-bg absolute inset-0 ${i === 0 ? "" : "motion-reduce:hidden"}`}>
-          <img src={sized(p.image, 400)} alt="" className="h-full w-full scale-125 object-cover opacity-35 blur-2xl" />
-          <div className="absolute inset-0 bg-[radial-gradient(70%_60%_at_60%_50%,transparent,rgba(13,7,5,0.92))]" />
-        </div>
-      ))}
-
-      <div className="relative flex h-full flex-col pt-[84px] lg:pt-[92px]">
-        <div className="wrap flex items-baseline justify-between">
-          <h2 id="reel-title" className="text-[14px] font-semibold uppercase tracking-[0.24em] text-gold">
-            Signature bakes
-          </h2>
-          <p className="font-display text-2xl tabular-nums text-cream/70" aria-live="polite">
-            {String(scene + 1).padStart(2, "0")} <span className="text-cream/35">/ 0{SIX.length}</span>
-          </p>
-        </div>
-
-        <div className="relative min-h-0 flex-1">
-          {/* giant names, behind */}
-          {SIX.map((p, i) => (
-            <p
-              key={p.slug}
+    <section ref={root} id="signature" aria-labelledby="reel-title" className="relative h-[100svh] min-h-[600px] overflow-hidden bg-cream motion-reduce:h-auto">
+      <h2 id="reel-title" className="sr-only">
+        Signature bakes
+      </h2>
+      <div className="rs-stage relative h-full overflow-hidden bg-sand motion-reduce:h-auto">
+        {SIX.map((p, i) => (
+          <div
+            key={p.slug}
+            className="rs absolute inset-0 overflow-hidden motion-reduce:relative motion-reduce:h-[90svh]"
+            style={{ zIndex: i + 1 }}
+            aria-label={`${p.name}, signature bake ${i + 1} of ${SIX.length}`}
+            role="group"
+          >
+            <img
+              src={sized(p.image, 1600)}
+              srcSet={srcSet(p.image, [800, 1200, 1600, 2200])}
+              sizes="100vw"
+              alt={p.name}
+              loading={i === 0 ? "eager" : "lazy"}
+              className="rs-img absolute inset-0 h-full w-full object-cover will-change-transform"
+            />
+            {/* soft shade at the foot so the words read over any photograph */}
+            <div
               aria-hidden="true"
-              className={`reel-name font-display pointer-events-none absolute left-0 top-1/2 -translate-y-1/2 whitespace-nowrap pl-[4vw] text-[clamp(5rem,17vw,17rem)] leading-none text-cream/[0.09] ${i === 0 ? "" : "motion-reduce:hidden"}`}
-            >
-              {p.name}
-            </p>
-          ))}
+              className="absolute inset-0 bg-[linear-gradient(to_top,rgba(42,26,20,0.82)_0%,rgba(42,26,20,0.35)_38%,transparent_62%),linear-gradient(to_bottom,rgba(42,26,20,0.35),transparent_22%)]"
+            />
 
-          <div className="wrap relative grid h-full grid-cols-1 items-center gap-6 lg:grid-cols-12 lg:gap-12 max-lg:grid-rows-[1fr_auto]">
-            {/* the photographs, stacked; each new one wipes up */}
-            <div className="relative h-full min-h-0 lg:col-span-6 lg:col-start-7 lg:h-[min(72svh,700px)] max-lg:py-4">
-              {SIX.map((p, i) => (
-                <div
-                  key={p.slug}
-                  className={`reel-photo absolute inset-0 overflow-hidden rounded-[10px] shadow-[0_40px_90px_-30px_rgba(0,0,0,0.9)] max-lg:inset-y-4 ${i === 0 ? "" : "motion-reduce:hidden"}`}
-                  style={{ zIndex: i + 1 }}
-                >
-                  <img src={sized(p.image, 1200)} srcSet={srcSet(p.image, [600, 900, 1200, 1600])} sizes="(min-width: 1024px) 45vw, 92vw" alt={p.name} loading="lazy" className="h-full w-full object-cover" />
-                </div>
-              ))}
-            </div>
+            <div className="absolute inset-x-0 bottom-0">
+              {/* the name, huge, rising letter by letter */}
+              <p
+                aria-hidden="true"
+                className="wrap font-display pointer-events-none overflow-hidden pb-3 text-[clamp(3.2rem,12.5vw,13rem)] leading-[0.95] text-cream lg:pb-5"
+              >
+                {p.name.split(" ").map((w, wi, all) => (
+                  <span key={wi} className="inline-block overflow-hidden whitespace-nowrap align-bottom">
+                    {w.split("").map((c, ci) => (
+                      <span key={ci} className="rs-char inline-block">
+                        {c}
+                      </span>
+                    ))}
+                    {wi < all.length - 1 && <span className="inline-block">&nbsp;</span>}
+                  </span>
+                ))}
+              </p>
 
-            {/* the words for each scene */}
-            <div className="relative lg:col-span-6 lg:col-start-1 lg:row-start-1 max-lg:min-h-[230px] max-lg:pb-6">
-              {SIX.map((p, i) => (
-                <div
-                  key={p.slug}
-                  className={`reel-copy absolute inset-x-0 bottom-0 lg:top-1/2 lg:bottom-auto lg:-translate-y-1/2 ${i === 0 ? "" : "motion-reduce:hidden"} ${scene === i ? "" : "pointer-events-none"}`}
-                  inert={scene !== i}
-                >
-                  <p className="text-[14px] font-semibold text-gold">{p.tags.slice(0, 3).join(" · ")}</p>
-                  <h3 className="font-display mt-2 text-[clamp(2.6rem,5.4vw,5.6rem)] leading-[0.92]">{p.name}</h3>
-                  <p className="font-display-italic mt-3 text-[clamp(1.2rem,1.8vw,1.6rem)] leading-snug text-cream/75 max-lg:line-clamp-2">{p.tagline}</p>
-                  <div className="mt-5 flex flex-wrap items-center gap-3 lg:mt-8">
-                    <AddToBox slug={p.slug} className="btn-solid" />
-                    <Link href={`/bakes/${p.slug}`} tabIndex={scene === i ? 0 : -1} className="btn border border-cream/25 text-cream hover:border-cream">
+              {/* what it is, and the box */}
+              <div className="rs-card">
+                <div className="wrap pb-24 lg:flex lg:items-end lg:justify-between lg:gap-10 lg:pb-12" inert={live && scene !== i}>
+                  <div className="max-w-xl text-cream">
+                    <p className="text-[14px] font-semibold uppercase tracking-[0.2em] text-gold">{p.tags.slice(0, 3).join(" · ")}</p>
+                    <p className="font-display-italic mt-2 text-[clamp(1.25rem,2vw,1.75rem)] leading-snug text-cream/90">{p.tagline}</p>
+                  </div>
+                  <div className="mt-4 flex flex-wrap items-center gap-3 lg:mr-[170px] lg:mt-0 lg:shrink-0">
+                    <span className="rounded-full bg-cream/15 px-4 py-2 text-[16px] font-semibold text-cream backdrop-blur-md">{p.price}</span>
+                    <AddToBox slug={p.slug} tone="light" />
+                    <Link href={`/bakes/${p.slug}`} className="btn btn-glass">
                       See the bake
                     </Link>
-                    <span className="text-[16px] font-medium text-cream/70">{p.price}</span>
                   </div>
                 </div>
-              ))}
+              </div>
             </div>
           </div>
-        </div>
+        ))}
 
-        {/* progress dashes */}
-        <div className="wrap flex gap-2 pb-6 motion-reduce:hidden" aria-hidden="true">
-          {SIX.map((p, i) => (
-            <span key={p.slug} className={`h-[3px] flex-1 rounded-full transition-colors duration-500 ${i <= scene ? "bg-gold" : "bg-cream/15"}`} />
-          ))}
+        {/* a warm flare that blooms as each bake opens */}
+        <div
+          aria-hidden="true"
+          className="rs-flare pointer-events-none absolute inset-0 z-20 opacity-0 mix-blend-screen motion-reduce:hidden"
+          style={{
+            background: "radial-gradient(40% 40% at 50% 55%, rgba(255,236,200,0.95), rgba(201,162,78,0.45) 45%, transparent 75%)",
+          }}
+        />
+
+        {/* chapter mark and counter */}
+        <div className="pointer-events-none absolute inset-x-0 top-0 z-30 pt-[84px] lg:pt-[92px] motion-reduce:hidden" aria-hidden="true">
+          <div className="wrap flex items-center justify-between">
+            <span className="rounded-full bg-cream/90 px-4 py-2 text-[13px] font-semibold uppercase tracking-[0.22em] text-crimson backdrop-blur-md">
+              Signature bakes
+            </span>
+            <span className="font-display rounded-full bg-cream/90 px-4 py-1 text-2xl tabular-nums text-cocoa backdrop-blur-md">
+              {String(scene + 1).padStart(2, "0")} <span className="text-cocoa/40">/ 0{SIX.length}</span>
+            </span>
+          </div>
+          <div className="wrap mt-3 flex gap-1.5">
+            {SIX.map((p, i) => (
+              <span key={p.slug} className={`h-[3px] flex-1 rounded-full transition-colors duration-500 ${i <= scene ? "bg-cream" : "bg-cream/30"}`} />
+            ))}
+          </div>
         </div>
       </div>
     </section>

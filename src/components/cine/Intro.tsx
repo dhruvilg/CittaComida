@@ -244,49 +244,73 @@ export default function Intro() {
     };
   }, []);
 
-  // entrance, once on load
+  // entrance: waits for the curtain to lift, then builds the hero
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
       mm.add({ any: MQ.desktop, m: MQ.mobile }, () => {
-        gsap
-          .timeline({ defaults: { ease: "expo.out" } })
-          .from(".in-line > span", { yPercent: 110, duration: 1.3, stagger: 0.1, delay: 0.1 })
-          .from(".in-frame", { clipPath: "inset(100% 0% 0% 0%)", duration: 1.4, ease: "power4.inOut" }, 0.2)
-          .from(".in-fade", { y: 24, autoAlpha: 0, duration: 0.9, stagger: 0.08 }, 0.7);
+        const tl = gsap
+          .timeline({ paused: true, defaults: { ease: "expo.out" } })
+          .from(".in-char", { yPercent: 120, rotate: 8, duration: 1.2, stagger: 0.025 })
+          .from(".in-frame", { clipPath: "inset(100% 0% 0% 0% round 10px)", duration: 1.5, ease: "power4.inOut" }, 0.1)
+          .from(".in-frame img", { scale: 1.3, duration: 2, ease: "power3.out" }, 0.1)
+          .from(".in-glow", { scale: 0.6, opacity: 0, duration: 1.8, ease: "power2.out" }, 0)
+          .from(".in-fade", { y: 26, autoAlpha: 0, duration: 0.9, stagger: 0.08 }, 0.55)
+          .from(".in-petal", { y: -120, rotate: -90, opacity: 0, duration: 1.6, stagger: 0.12, ease: "power2.out" }, 0.4);
+        const play = () => tl.play();
+        if (window.__ccOpened) play();
+        else window.addEventListener("cc:open", play, { once: true });
+        return () => window.removeEventListener("cc:open", play);
       });
       return () => mm.revert();
     },
     { scope: root },
   );
 
+  const line = (text: string, cls = "") => (
+    <span className="block overflow-hidden pb-[0.06em]">
+      <span className={`block ${cls}`} aria-hidden="true">
+        {text.split("").map((c, i) => (
+          <span key={i} className="in-char inline-block">
+            {c === " " ? " " : c}
+          </span>
+        ))}
+      </span>
+    </span>
+  );
+
   return (
-    <section ref={root} id="top" className="relative overflow-hidden bg-[#120a07] pb-16 pt-[96px] text-cream lg:flex lg:min-h-[100svh] lg:items-center lg:pb-10 lg:pt-[84px]">
+    <section ref={root} id="top" className="relative overflow-hidden bg-cream pb-16 pt-[96px] text-cocoa lg:flex lg:min-h-[100svh] lg:items-center lg:pb-10 lg:pt-[84px]">
       {/* warm light behind the cake */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_55%_at_70%_55%,rgba(142,27,27,0.45),transparent_70%),radial-gradient(40%_40%_at_70%_45%,rgba(201,162,78,0.16),transparent_70%)]" />
+      <div aria-hidden="true" className="in-glow pointer-events-none absolute inset-0 bg-[radial-gradient(55%_55%_at_72%_55%,rgba(242,217,208,0.95),transparent_70%),radial-gradient(35%_35%_at_72%_50%,rgba(201,162,78,0.18),transparent_70%)]" />
+      {/* a few petals drifting down from the logo flower */}
+      {[
+        "left-[8%] top-[18%] h-6 w-6 rotate-12",
+        "left-[46%] top-[12%] h-4 w-4 -rotate-12",
+        "right-[6%] top-[22%] h-7 w-7 rotate-45",
+        "left-[38%] bottom-[14%] h-5 w-5 -rotate-45",
+      ].map((c, i) => (
+        <svg key={i} aria-hidden="true" viewBox="0 0 20 30" className={`in-petal pointer-events-none absolute text-crimson/25 ${c}`} fill="currentColor">
+          <path d="M10 30 C 2 22, 0 10, 6 3 C 9 0, 12 0, 14 3 C 20 10, 18 22, 10 30 Z" />
+        </svg>
+      ))}
       <div className="wrap relative grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
         <div className="lg:col-span-6">
-          <p className="in-fade text-[14px] font-semibold uppercase tracking-[0.24em] text-gold">Citta Comida · Andheri, Mumbai</p>
-          <h1 className="font-display mt-4 text-[clamp(3.1rem,7.6vw,7.6rem)] leading-[0.9]">
-            <span className="in-line block overflow-hidden pb-[0.06em]">
-              <span className="block">Healthier</span>
-            </span>
-            <span className="in-line block overflow-hidden pb-[0.06em]">
-              <span className="font-display-italic block text-gold">eggless bakes</span>
-            </span>
-            <span className="in-line block overflow-hidden pb-[0.06em]">
-              <span className="block">from Andheri.</span>
-            </span>
+          <p className="in-fade text-[14px] font-semibold uppercase tracking-[0.24em] text-crimson">Citta Comida · Andheri, Mumbai</p>
+          <h1 className="font-display mt-4 text-[clamp(3.1rem,7.6vw,7.6rem)] leading-[0.9]" aria-label="Healthier eggless bakes from Andheri.">
+            {line("Healthier")}
+            {line("eggless bakes", "font-display-italic text-crimson")}
+            {line("from Andheri.")}
           </h1>
-          <p className="in-fade mt-6 max-w-md text-[17px] leading-relaxed text-cream/75 md:text-lg">
-            No refined sugar. No maida. Real couverture. Rub the ganache on our Dark Forest, throw a few bakes around, then
-            build a box and send it to us on WhatsApp.
+          <p className="in-fade mt-6 max-w-md text-[17px] leading-relaxed text-cocoa-soft md:text-lg">
+            No refined sugar. No maida. Real couverture. Rub the ganache on our Dark Forest, throw a few bakes around, then build a box
+            and send it to us on WhatsApp.
           </p>
           <div className="in-fade mt-8 flex flex-wrap gap-3">
             <a href="#build" className="btn btn-solid">
               Build your box
             </a>
-            <a href={WA_URL} target="_blank" rel="noreferrer" className="btn border border-cream/25 text-cream hover:border-cream">
+            <a href={WA_URL} target="_blank" rel="noreferrer" className="btn btn-quiet">
               <WhatsAppIcon className="h-[18px] w-[18px]" />
               Order on WhatsApp
             </a>
@@ -296,7 +320,7 @@ export default function Intro() {
         <div className="lg:col-span-6">
           <div
             ref={frame}
-            className="in-frame relative mx-auto aspect-[700/1048] w-full max-w-[min(100%,calc((100svh-150px)*0.668))] overflow-hidden rounded-[10px] shadow-[0_40px_120px_-30px_rgba(142,27,27,0.75)] max-lg:max-w-[340px]"
+            className="in-frame relative mx-auto aspect-[700/1048] w-full max-w-[min(100%,calc((100svh-150px)*0.668))] overflow-hidden rounded-[10px] shadow-[0_40px_100px_-30px_rgba(142,27,27,0.55)] max-lg:max-w-[340px]"
           >
             <img
               src={sized(PHOTO, 1200)}
@@ -315,20 +339,16 @@ export default function Intro() {
 
             {/* when the cake is out: what it is, and the box */}
             <div
-              className={`absolute inset-x-3 bottom-3 rounded-[10px] bg-[#120a07]/85 p-4 backdrop-blur-md transition-all duration-700 sm:inset-x-4 sm:bottom-4 ${
+              className={`absolute inset-x-3 bottom-3 rounded-[10px] bg-cream/92 p-4 text-cocoa shadow-lg backdrop-blur-md transition-all duration-700 sm:inset-x-4 sm:bottom-4 ${
                 revealed ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-6 opacity-0"
               }`}
-              aria-hidden={!revealed}
+              inert={!revealed}
             >
-              <div className="flex items-center justify-between gap-3">
-                <div className="min-w-0">
-                  <p className="font-display text-2xl leading-tight">There it is. Our {df.name}.</p>
-                  <p className="text-[14px] text-cream/65">Sour cherries, vanilla chantilly, couverture · {df.price}</p>
-                </div>
-              </div>
-              <div className="mt-3 flex gap-2">
-                <AddToBox slug={df.slug} className="btn-solid flex-1 !min-h-11 !px-3 !text-[14px]" from={() => frame.current} />
-                <Link href={`/bakes/${df.slug}`} tabIndex={revealed ? 0 : -1} className="btn flex-1 !min-h-11 border border-cream/25 !px-3 !text-[14px] text-cream">
+              <p className="font-display text-2xl leading-tight">There it is. Our {df.name}.</p>
+              <p className="text-[14px] text-cocoa-soft">Sour cherries, vanilla chantilly, couverture · {df.price}</p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <AddToBox slug={df.slug} className="!min-h-11 !px-4 !text-[14px]" from={() => frame.current} />
+                <Link href={`/bakes/${df.slug}`} className="btn btn-quiet !min-h-11 !px-4 !text-[14px]">
                   See the bake
                 </Link>
               </div>
@@ -338,7 +358,7 @@ export default function Intro() {
             <button
               type="button"
               onClick={() => revealRef.current()}
-              className={`in-fade text-[14px] font-medium text-cream/60 underline-offset-4 hover:text-cream hover:underline ${revealed ? "invisible" : ""}`}
+              className={`in-fade text-[14px] font-medium text-cocoa-soft underline-offset-4 hover:text-cocoa hover:underline ${revealed ? "invisible" : ""}`}
             >
               Can&apos;t rub? Show me the cake
             </button>

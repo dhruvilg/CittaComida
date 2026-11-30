@@ -91,10 +91,10 @@ export default function FlingPit() {
           ctx.save();
           ctx.translate(x, y);
           ctx.rotate(t.body.angle);
-          ctx.shadowColor = "rgba(0,0,0,0.45)";
+          ctx.shadowColor = "rgba(42,26,20,0.35)";
           ctx.shadowBlur = 18;
           ctx.shadowOffsetY = 8;
-          ctx.fillStyle = "#fbf6ee";
+          ctx.fillStyle = "#ffffff";
           ctx.beginPath();
           ctx.arc(0, 0, t.r, 0, Math.PI * 2);
           ctx.fill();
@@ -235,17 +235,17 @@ export default function FlingPit() {
   }, [router]);
 
   return (
-    <section id="play" aria-labelledby="play-title" className="relative bg-[#120a07] text-cream">
+    <section id="play" aria-labelledby="play-title" className="relative bg-cream text-cocoa">
       <div ref={wrap} className="relative h-[100svh] min-h-[620px] overflow-hidden">
         {/* the words sit behind the bakes */}
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-5 text-center">
-          <p className="text-[14px] font-semibold uppercase tracking-[0.24em] text-gold">Go on, play with your food</p>
-          <h2 id="play-title" className="font-display mt-3 text-[clamp(3.4rem,11vw,11rem)] leading-[0.86] text-cream/90">
+          <p className="text-[14px] font-semibold uppercase tracking-[0.24em] text-crimson">Go on, play with your food</p>
+          <h2 id="play-title" className="font-display mt-3 text-[clamp(3.4rem,11vw,11rem)] leading-[0.86] text-cocoa/90">
             26 bakes.
             <br />
             <span className="font-display-italic text-crimson-soft">Zero eggs.</span>
           </h2>
-          <p className="mt-5 max-w-sm text-[16px] text-cream/60">Grab a bake and throw it. Stack them. Tap one to open it.</p>
+          <p className="mt-5 max-w-sm text-[16px] text-cocoa/60">Grab a bake and throw it. Stack them. Tap one to open it.</p>
         </div>
         <canvas ref={canvas} role="img" aria-label="Round photos of our bakes tumbling into a pile; drag to throw them, tap one to open its page" className="absolute inset-0 h-full w-full touch-pan-y" />
         {hover && (
@@ -256,7 +256,7 @@ export default function FlingPit() {
         <button
           type="button"
           onClick={() => dropRef.current()}
-          className="btn absolute bottom-6 left-1/2 z-10 -translate-x-1/2 border border-cream/25 bg-[#120a07]/70 text-cream backdrop-blur hover:border-cream max-md:bottom-24"
+          className="btn absolute bottom-6 left-1/2 z-10 -translate-x-1/2 border border-cocoa/25 bg-cream/80 text-cocoa backdrop-blur hover:border-cocoa max-md:bottom-24"
         >
           Drop them again
         </button>

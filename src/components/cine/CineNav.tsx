@@ -38,27 +38,27 @@ export default function CineNav() {
   return (
     <header
       className={`fixed inset-x-0 top-0 z-50 transition-[background-color,box-shadow] duration-500 ${
-        scrolled || open ? "bg-[#120a07]/85 shadow-[0_1px_0_0_rgba(251,246,238,0.08)] backdrop-blur-md" : ""
+        scrolled || open ? "bg-cream/90 shadow-[0_1px_0_0_var(--line)] backdrop-blur-md" : ""
       }`}
     >
       <nav className="wrap flex h-[68px] items-center justify-between gap-6" aria-label="Main">
-        <a href="#top" onClick={() => setOpen(false)} className="flex items-center gap-2.5 text-gold">
+        <a href="#top" onClick={() => setOpen(false)} className="flex items-center gap-2.5 text-crimson">
           <SecretTap>
             <Hibiscus className="h-9 w-9" draw={false} strokeWidth={5} />
           </SecretTap>
-          <span className="text-[15px] font-semibold uppercase tracking-[0.2em] text-cream">Citta Comida</span>
+          <span className="text-[15px] font-semibold uppercase tracking-[0.2em] text-crimson">Citta Comida</span>
         </a>
         <ul className="hidden items-center gap-7 lg:flex">
           {links.map((l) => (
             <li key={l.href}>
-              <a href={l.href} className="link-draw py-1 text-[15px] font-medium text-cream/80 hover:text-cream">
+              <a href={l.href} className="link-draw py-1 text-[15px] font-medium text-cocoa/80 hover:text-cocoa">
                 {l.label}
               </a>
             </li>
           ))}
         </ul>
         <div className="flex items-center gap-2">
-          <a href={WA_URL} target="_blank" rel="noreferrer" className="btn hidden !min-h-[42px] border border-cream/25 !px-5 !text-[14px] text-cream hover:border-cream sm:inline-flex">
+          <a href={WA_URL} target="_blank" rel="noreferrer" className="btn hidden !min-h-[42px] border border-cocoa/25 !px-5 !text-[14px] text-cocoa hover:border-cocoa sm:inline-flex">
             <WhatsAppIcon className="h-4 w-4" />
             WhatsApp us
           </a>
@@ -77,17 +77,17 @@ export default function CineNav() {
           </button>
         </div>
       </nav>
-      <div id="cine-menu" hidden={!open} className="fixed inset-x-0 bottom-0 top-[68px] overflow-y-auto bg-[#120a07] lg:hidden">
-        <ul className="wrap flex flex-col border-t border-cream/10 pt-4">
+      <div id="cine-menu" hidden={!open} className="fixed inset-x-0 bottom-0 top-[68px] overflow-y-auto bg-cream lg:hidden">
+        <ul className="wrap flex flex-col border-t border-cocoa/10 pt-4">
           {links.map((l) => (
-            <li key={l.href} className="border-b border-cream/10">
-              <a href={l.href} onClick={() => setOpen(false)} className="font-display flex min-h-16 items-center text-4xl text-cream">
+            <li key={l.href} className="border-b border-cocoa/10">
+              <a href={l.href} onClick={() => setOpen(false)} className="font-display flex min-h-16 items-center text-4xl text-cocoa">
                 {l.label}
               </a>
             </li>
           ))}
-          <li className="border-b border-cream/10">
-            <a href="/careers" className="font-display flex min-h-16 items-center text-4xl text-cream">
+          <li className="border-b border-cocoa/10">
+            <a href="/careers" className="font-display flex min-h-16 items-center text-4xl text-cocoa">
               Careers
             </a>
           </li>

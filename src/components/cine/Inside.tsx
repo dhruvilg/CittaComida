@@ -49,7 +49,7 @@ export default function Inside() {
           }
           tl.fromTo(s.querySelector(".in-old"), { scale: 1.08 }, { scale: 1, duration: 0.5 }, "<")
             .to(s.querySelectorAll("path"), { strokeDashoffset: 0, duration: 0.5, stagger: 0.15, ease: "power1.in" })
-            .to(s.querySelector(".in-old"), { color: "rgba(251,246,238,0.35)", duration: 0.2 }, "<0.3")
+            .to(s.querySelector(".in-old"), { color: "rgba(42,26,20,0.3)", duration: 0.2 }, "<0.3")
             .to(s.querySelector(".in-new"), { y: 0, autoAlpha: 1, duration: 0.35 })
             .to({}, { duration: 0.5 });
         });
@@ -60,15 +60,15 @@ export default function Inside() {
   );
 
   return (
-    <section ref={root} id="inside" aria-labelledby="inside-title" className="relative h-[100svh] min-h-[600px] overflow-hidden bg-[#0d0705] text-cream motion-reduce:h-auto">
+    <section ref={root} id="inside" aria-labelledby="inside-title" className="relative h-[100svh] min-h-[600px] overflow-hidden bg-paper text-cocoa motion-reduce:h-auto">
       {RULES.map((r, i) => (
         <div key={r.out} aria-hidden="true" className={`in-bg absolute inset-0 motion-reduce:hidden ${i === 0 ? "" : ""}`}>
-          <img src={sized(r.p.image, 1400)} alt="" className="h-full w-full object-cover opacity-30" loading="lazy" />
-          <div className="absolute inset-0 bg-[radial-gradient(80%_70%_at_50%_50%,rgba(13,7,5,0.35),rgba(13,7,5,0.95))]" />
+          <img src={sized(r.p.image, 1400)} alt="" className="h-full w-full object-cover opacity-50" loading="lazy" />
+          <div className="absolute inset-0 bg-[radial-gradient(80%_70%_at_50%_50%,rgba(243,234,219,0.55),rgba(243,234,219,0.97))]" />
         </div>
       ))}
       <div className="relative flex h-full flex-col justify-center pt-[68px] motion-reduce:py-24">
-        <h2 id="inside-title" className="wrap text-[14px] font-semibold uppercase tracking-[0.24em] text-gold">
+        <h2 id="inside-title" className="wrap text-[14px] font-semibold uppercase tracking-[0.24em] text-crimson">
           What we leave out
         </h2>
         <div className="relative mt-6 min-h-[50svh] motion-reduce:min-h-0">
@@ -86,8 +86,8 @@ export default function Inside() {
                     </span>
                   ))}
                 </p>
-                <p className="in-new mt-4 max-w-2xl text-[clamp(1.3rem,2.4vw,2.1rem)] leading-snug text-cream">
-                  <span className="text-gold">Instead → </span>
+                <p className="in-new mt-4 max-w-2xl text-[clamp(1.3rem,2.4vw,2.1rem)] leading-snug text-cocoa">
+                  <span className="text-crimson">Instead → </span>
                   {r.inn}
                 </p>
               </div>
