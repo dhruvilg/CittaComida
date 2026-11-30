@@ -236,9 +236,9 @@ export default function FlingPit() {
 
   return (
     <section id="play" aria-labelledby="play-title" className="relative bg-cream text-cocoa">
-      <div ref={wrap} className="relative h-[100svh] min-h-[620px] overflow-hidden">
+      <div ref={wrap} className="relative h-[78svh] min-h-[540px] overflow-hidden lg:h-[100svh] lg:min-h-[620px]">
         {/* the words sit behind the bakes */}
-        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-5 text-center">
+        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-start px-5 pt-10 text-center lg:justify-center lg:pt-0">
           <p className="text-[14px] font-semibold uppercase tracking-[0.24em] text-crimson">Go on, play with your food</p>
           <h2 id="play-title" className="font-display mt-3 text-[clamp(3.4rem,11vw,11rem)] leading-[0.86] text-cocoa/90">
             26 bakes.
