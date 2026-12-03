@@ -5,6 +5,7 @@ import { WA_DISPLAY, WA_URL } from "@/lib/site";
 import { gsap, MQ, useGSAP } from "@/lib/motion";
 import { WhatsAppIcon } from "./icons";
 import Hibiscus from "./Hibiscus";
+import AmbientVideo from "./motion/AmbientVideo";
 
 const steps = [
   { n: "1", t: "Pick your bakes", d: "Note the bakes, sizes and flavours you'd like from the menu." },
@@ -62,8 +63,11 @@ export default function Order() {
   );
 
   return (
-    <section id="order" ref={root} className="overflow-hidden bg-cocoa py-20 text-cream md:py-28">
-      <div className="wrap grid grid-cols-1 gap-14 lg:grid-cols-12 lg:items-center lg:gap-10">
+    <section id="order" ref={root} className="relative isolate overflow-hidden bg-cocoa py-20 text-cream md:py-28">
+      {/* warm light drifting behind the steps: mood only, AI-generated (Wan 2.2), no products shown */}
+      <AmbientVideo base="/video/order-mood" opacity={0.32} className="-z-10" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-r from-cocoa via-cocoa/80 to-cocoa/40" />
+      <div className="wrap relative grid grid-cols-1 gap-14 lg:grid-cols-12 lg:items-center lg:gap-10">
         <div className="lg:col-span-6">
           <p className="eyebrow !text-gold">How to order</p>
           <h2 className="font-display mt-3 text-[clamp(2.6rem,4.6vw,4.4rem)] leading-[0.98]">Order with one WhatsApp message.</h2>
