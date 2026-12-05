@@ -32,7 +32,7 @@ function anim(){if(!dRaf)dRaf=requestAnimationFrame(dTick)}
 function build(){drum.innerHTML=L.map((p,i)=>`<button class="dl-it" type="button" role="option" data-i="${i}" aria-selected="false">${esc(p.n)}</button>`).join("");its=[...drum.children];pos=goal=0;paint();go(0)}
 function go(i){const n=L.length;sel=Math.max(0,Math.min(n-1,i));goal=sel;anim();
  its.forEach((b,k)=>{b.classList.toggle("on",k===sel);b.setAttribute("aria-selected",k===sel)});
- const p=L[sel];const im=new Image();im.alt=p.n;im.className="in";const tok=++phTok;im.src=src(p.i,700);
+ const p=L[sel];const im=new Image();im.alt=p.n;im.className="rv";const tok=++phTok;im.src=src(p.i,700);
  const put=()=>{if(tok!==phTok)return;const old=[...ttph.children];ttph.appendChild(im);setTimeout(()=>{if(tok===phTok)old.forEach(o=>o.remove())},950)};
  (im.decode?im.decode():Promise.resolve()).then(put,put);
  ttxt.innerHTML=`<p class="cat">${esc(p.c)}</p><h3>${esc(p.n)}</h3><p class="tl">${esc(p.t)}</p><p class="d">${esc(p.d)}</p><div class="tags">${p.tg.map(t=>`<span>${esc(t)}</span>`).join("")}</div><div class="row2"><span class="price">${esc(p.pr)}</span><button class="add" type="button" data-add="${esc(p.s)}">Add to box</button></div>`;
