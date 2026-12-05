@@ -55,7 +55,7 @@ dial.addEventListener("pointerdown",e=>{pid=e.pointerId;y0=e.clientY;p0=pos;drag
 addEventListener("pointermove",e=>{if(!dragging||e.pointerId!==pid)return;const dy=e.clientY-y0;if(!dragged&&Math.abs(dy)>6){dragged=true;usedIt();dial.classList.add("drag")}if(dragged){const step=R()*ANG*Math.PI/180;let v=p0-dy/step;if(!wrap)v=Math.max(-.4,Math.min(L.length-.6,v));pos=goal=v;paint()}},{passive:true});
 const endDrag=()=>{if(!dragging)return;dragging=false;dial.classList.remove("drag");if(dragged){go(Math.round(pos));setTimeout(()=>dragged=false,60)}};
 addEventListener("pointerup",endDrag);addEventListener("pointercancel",endDrag);
-if(!RM&&"IntersectionObserver" in window){const io=new IntersectionObserver(es=>{if(!es.some(x=>x.isIntersecting))return;io.disconnect();const b0=Math.round(goal),nd=(v,t)=>setTimeout(()=>{if(used&&v)return;goal=b0+v;anim()},t);nd(.5,500);nd(0,950);nd(.5,1900);nd(0,2350)},{threshold:.6});io.observe(dial)}
+if(!RM&&"IntersectionObserver" in window){const io=new IntersectionObserver(es=>{if(!es.some(x=>x.isIntersecting))return;io.disconnect();const b0=Math.round(goal),nd=(v,t)=>setTimeout(()=>{if(used)return;goal=b0+v;anim()},t);nd(.5,500);nd(0,950);nd(.5,1900);nd(0,2350)},{threshold:.6});io.observe(dial)}
 new ResizeObserver(()=>paint()).observe(dial);
 
 /* ---------- box ---------- */
