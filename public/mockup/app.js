@@ -6,6 +6,13 @@ const by=Object.fromEntries(P.map(p=>[p.s,p]));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+/* scroll-scrubbed cake cut (AI clip from the real Dark Forest photo) */
+const cutV=document.getElementById("cutv"),cutMob=matchMedia("(max-width:820px)").matches;let cutGoal=0,cutCur=0,cutRaf=0,cutOk=false;
+if(cutV){const b=cutMob?"assets/cut-mob":"assets/cut-desk";cutV.poster=(cutMob?"assets/cut-poster-mob":"assets/cut-poster")+".jpg";document.getElementById("cutst").src=(cutMob?"assets/cut-end-mob":"assets/cut-end")+".jpg";
+ if(!RM){cutV.src=b+".mp4";cutV.load();cutV.addEventListener("loadedmetadata",()=>{cutOk=true;cutStep()});
+  const prime=()=>{const q=cutV.play();if(q&&q.then)q.then(()=>{cutV.pause();cutStep()}).catch(()=>{});removeEventListener("touchstart",prime);removeEventListener("pointerdown",prime)};addEventListener("touchstart",prime,{passive:true});addEventListener("pointerdown",prime)}}
+function cutStep(){cutRaf=0;if(!cutOk||!cutV)return;const d=cutV.duration||3.3;cutCur+=(cutGoal-cutCur)*.22;if(Math.abs(cutGoal-cutCur)<.002)cutCur=cutGoal;const t=Math.min(d-.04,cutCur*d);if(Math.abs(cutV.currentTime-t)>.02&&!cutV.seeking)cutV.currentTime=t;if(cutCur!==cutGoal)cutRaf=requestAnimationFrame(cutStep)}
+
 const WA="https://wa.me/919004439235?text=";
 
 /* ---------- menu ---------- */
@@ -85,7 +92,7 @@ function save(){try{sessionStorage.setItem("cc-box",JSON.stringify(box))}catch(e
  document.getElementById("send").href=WA+encodeURIComponent(msg);
  if(n===0&&sheet.classList.contains("open"))closeSheet();
 }
-function flyFrom(btn,s){if(RM)return;const card=btn.closest(".film,.t-box,.tt,.c-copy");const im=card&&(card.querySelector("#ttph img:last-child")||card.querySelector("img"))||document.querySelector(".c-body img");if(!im)return;const a=im.getBoundingClientRect(),b=bar.getBoundingClientRect();const f=document.createElement("img");f.className="fly";f.src=src(by[s].i,120);f.alt="";document.body.appendChild(f);
+function flyFrom(btn,s){if(RM)return;const card=btn.closest(".film,.t-box,.tt,.c-copy");const im=card&&(card.querySelector("#ttph img:last-child")||card.querySelector("img"))||document.querySelector(".c-body-img");if(!im)return;const a=im.getBoundingClientRect(),b=bar.getBoundingClientRect();const f=document.createElement("img");f.className="fly";f.src=src(by[s].i,120);f.alt="";document.body.appendChild(f);
  const x0=a.left+a.width/2-28,y0=a.top+a.height/2-28,x1=innerWidth/2-28,y1=innerHeight-74;
  f.animate([{transform:`translate(${x0}px,${y0}px) scale(1.6)`,opacity:1},{transform:`translate(${(x0+x1)/2}px,${Math.min(y0,y1)-120}px) scale(1)`,opacity:1,offset:.55},{transform:`translate(${x1}px,${y1}px) scale(.4)`,opacity:.2}],{duration:750,easing:"cubic-bezier(.5,0,.3,1)"}).onfinish=()=>{f.remove();bar.classList.remove("bump");void bar.offsetWidth;bar.classList.add("bump")}}
 document.addEventListener("click",e=>{
@@ -117,7 +124,7 @@ function tick(){ticking=false;
  for(const s of secs){const r=s.getBoundingClientRect();if(r.bottom<-50||r.top>vh+50)continue;
   let p=s.dataset.mode==="view"?cl((vh-r.top)/(vh+r.height)):cl(-r.top/Math.max(1,r.height-vh));
   s.style.setProperty("--p",p.toFixed(4));const k=s.dataset.p;
-  if(k==="hero"){heroP=p;s.style.setProperty("--c",cl((p-.06)/.28).toFixed(4));s.style.setProperty("--k",cl((p-.36)/.1).toFixed(4));s.style.setProperty("--w",cl((p-.47)/.17).toFixed(4));s.style.setProperty("--x",cl((p-.66)/.2).toFixed(4));s.style.setProperty("--r",(Math.min(p,.36)*200).toFixed(2))}
+  if(k==="hero"){heroP=p;cutGoal=cl((p-.3)/.5);s.style.setProperty("--t",cutGoal.toFixed(4));if(!cutRaf)cutRaf=requestAnimationFrame(cutStep);s.style.setProperty("--c",cl((p-.06)/.28).toFixed(4));s.style.setProperty("--k",cl((p-.36)/.1).toFixed(4));s.style.setProperty("--w",cl((p-.47)/.17).toFixed(4));s.style.setProperty("--x",cl((p-.66)/.2).toFixed(4));s.style.setProperty("--r",(Math.min(p,.36)*200).toFixed(2))}
   else if(k==="story"){const n=chps.length,f=p*n,idx=Math.min(n-1,Math.floor(f));rails.forEach((r,i)=>{r.style.setProperty("--f",cl(f-i).toFixed(3));r.classList.toggle("on",i===idx);r.classList.toggle("done",i<idx)});if(stph[idx])stph[idx].style.setProperty("--cp",cl(f-idx).toFixed(3));if(idx!==curCh){curCh=idx;chps.forEach((c,i)=>c.classList.toggle("on",i===idx));stph.forEach((c,i)=>c.classList.toggle("on",i===idx));stbig.textContent=chps[idx].dataset.n}}
   else if(k==="sub"){const n=subRows.length,f=p*n,idx=Math.min(n-1,Math.floor(f));subRows.forEach((row,i)=>row.style.setProperty("--q",cl((f-i)*1.3).toFixed(3)));subTicks.forEach((t,i)=>t.style.setProperty("--f",cl(f-i).toFixed(3)));if(subPics[idx])subPics[idx].style.setProperty("--lq",cl(f-idx).toFixed(3));if(idx!==curSub){curSub=idx;subRows.forEach((r,i)=>r.classList.toggle("on",i===idx));subPics.forEach((im,i)=>im.classList.toggle("on",i===idx));subcap.textContent=subPics[idx].dataset.cap}}
   else if(k==="order")ordTick(p);
