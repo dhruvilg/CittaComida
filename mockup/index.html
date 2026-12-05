@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Citta Comida · Nothing refined. Everything real.</title>
+<meta name="description" content="Healthier, eggless bakes from a women-led cloud bakery in Andheri, Mumbai. Concept preview.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#8e1b1b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Crect width='200' height='200' rx='44' fill='%238e1b1b'/%3E%3Cpath d='M100 108C92 84 88 56 104 42c12-10 24-2 22 14 2-12 18-16 20-4 6 14-18 40-46 56zM100 108c22-20 50-28 68-16 14 10 8 26-8 26 16 2 18 18 4 22-18 6-46-12-64-32zM100 108c22 8 42 30 40 52-2 14-18 16-24 4 4 14-10 22-20 12-12-14-8-44 4-68zM100 108c-20 14-48 22-64 10-12-10-6-26 10-26-16-2-16-18-2-20 18-4 42 16 56 36zM100 108c-24-4-44-24-40-46 2-14 18-16 24-4-4-14 12-22 20-10 8 14 4 42-4 60z' fill='none' stroke='%23fbf6ee' stroke-width='7' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://cdn.shopify.com" crossorigin>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="https://cdn.shopify.com/s/files/1/0780/8968/3251/files/Black_Dark_Forest2_2.jpg?width=1200" fetchpriority="high">
+<style>
+/*
+VOICE   warm, confident, a little cheeky: a mindful Mumbai bakery that cuts out the junk
+IDEA    a short film in reels. Flour dust is the thread: it forms the hibiscus, then dusts every scene
+PICTURE real Citta Comida photographs, full-bleed, cut, torn and run through a film gate
+COLOUR  crimson field, warm cream, cocoa ink, one gold accent (the logo's colours)
+TYPE    Instrument Serif for the voice, Hanken Grotesk for the facts
+*/
+:root{--crimson:#8e1b1b;--crimson-d:#5f0f10;--cream:#fbf6ee;--paper:#f3eadb;--sand:#e6d7bf;--cocoa:#2a1a14;--cocoa-s:#5a463c;--gold:#c9a24e;--ease:cubic-bezier(.22,1,.36,1);--serif:"Instrument Serif",Georgia,serif;--sans:"Hanken Grotesk","Avenir Next",system-ui,sans-serif;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:70px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--cream);color:var(--cocoa);font:17px/1.55 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+.serif{font-family:var(--serif);font-weight:400}
+.it{font-style:italic}
+.wrap{width:min(1240px,100% - 2*max(5vw,18px));margin-inline:auto}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:6px}
+.btn{display:inline-flex;align-items:center;gap:.55em;min-height:48px;padding:0 22px;border-radius:999px;border:0;font-weight:600;font-size:15px;text-decoration:none;transition:transform .25s var(--ease),background .25s}
+.btn:active{transform:scale(.97)}
+.btn-cream{background:var(--cream);color:var(--crimson)}
+.btn-line{background:transparent;color:var(--cream);box-shadow:inset 0 0 0 1.5px rgba(251,246,238,.5)}
+.btn-red{background:var(--crimson);color:var(--cream)}
+@media(hover:hover){.btn-cream:hover{background:#fff}.btn-red:hover{background:var(--crimson-d)}.btn-line:hover{box-shadow:inset 0 0 0 1.5px var(--cream)}}
+
+/* header */
+.hdr{position:fixed;inset:0 0 auto;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(10px + env(safe-area-inset-top)) max(4vw,16px) 10px;color:var(--cream);transition:background .35s,color .35s,box-shadow .35s}
+.hdr.solid{background:rgba(251,246,238,.97);color:var(--cocoa);box-shadow:0 1px 0 rgba(42,26,20,.08)}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--serif);font-size:24px;letter-spacing:.01em}
+.logo svg{width:30px;height:30px}
+.hdr nav{display:flex;gap:6px;align-items:center}
+.hdr nav a.l{padding:10px 12px;font-size:15px;font-weight:500;text-decoration:none;opacity:.85}
+.hdr .btn{min-height:42px;padding:0 18px}
+.hdr.solid .btn-cream{background:var(--crimson);color:var(--cream)}
+@media(max-width:820px){.hdr nav a.l{display:none}}
+.tag{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;font-size:11px;white-space:nowrap;animation:out .5s 7s forwards;letter-spacing:.02em;background:rgba(42,26,20,.82);color:var(--cream);padding:6px 12px;border-radius:999px;pointer-events:none;transition:opacity .4s}
+body.has-box .tag{opacity:0}
+
+/* HERO: sticky stage, flour-dust hibiscus, the cake rises through the dust */
+.hero{position:relative;height:230svh;background:var(--crimson)}
+.stage{position:sticky;top:0;height:100svh;overflow:hidden}
+#dust{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
+.mark-fallback{position:absolute;left:50%;top:41%;width:min(56vw,340px);transform:translate(-50%,-50%);color:var(--cream);opacity:.9;display:none}
+.no-gl .mark-fallback{display:block}
+.h-copy{position:absolute;inset:auto 0 0;z-index:4;padding:0 max(5vw,18px) calc(9svh + env(safe-area-inset-bottom));color:var(--cream);text-align:center;transform:translate3d(0,calc(var(--p,0)*-22svh),0);opacity:calc(1 - var(--p,0)*2.6)}
+.h-copy h1{margin:0;font:400 clamp(64px,12vw,176px)/.86 var(--serif);letter-spacing:-.02em}
+.h-copy h1 span{display:inline-block;transform:translateY(105%);opacity:0;animation:rise 1.1s var(--ease) forwards;animation-delay:calc(1.35s + var(--i)*45ms)}
+.h-sub{margin:14px auto 0;max-width:34ch;font-size:clamp(16px,1.6vw,19px);color:rgba(251,246,238,.85);opacity:0;animation:fade .9s 2.1s forwards}
+.h-sub em{font:italic 1.25em/1 var(--serif);color:#fff}
+.h-cta{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:22px;opacity:0;animation:fade .9s 2.3s forwards}
+@keyframes rise{to{transform:none;opacity:1}}
+@keyframes fade{to{opacity:1}}
+@keyframes out{to{opacity:0}}
+.frame{position:absolute;left:50%;top:50%;z-index:2;width:100vw;height:100svh;transform:translate3d(-50%,-50%,0) translate3d(0,calc((1 - var(--f,0))*70svh),0) scale(calc(.34 + var(--f,0)*.66));border-radius:calc((1 - var(--f,0))*28px);overflow:hidden;background:var(--crimson-d);will-change:transform}
+.frame img{width:100%;height:100%;object-fit:cover;transform:scale(calc(1.25 - var(--f,0)*.25))}
+.frame::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(42,26,20,0) 40%,rgba(42,26,20,.72))}
+.f-line{position:absolute;left:0;right:0;bottom:calc(8svh + env(safe-area-inset-bottom));z-index:5;color:var(--cream);text-align:center;padding:0 6vw;opacity:calc((var(--f,0) - .82)*6);transform:translateY(calc((1 - var(--f,0))*40px))}
+.f-line p{margin:0;font:400 clamp(34px,5.6vw,80px)/1 var(--serif)}
+.f-line small{display:block;margin-top:10px;font-size:15px;opacity:.85}
+
+/* ribbon */
+.ribbon{background:var(--cocoa);color:var(--cream);overflow:hidden;padding:16px 0;position:relative;z-index:2}
+.ribbon div{display:flex;width:max-content;animation:marq 36s linear infinite}
+.ribbon span{font:italic 400 clamp(22px,2.6vw,32px)/1 var(--serif);padding-right:28px;white-space:nowrap}
+.ribbon i{color:var(--gold);font-style:normal;padding-right:28px}
+.paused .ribbon div,.ribbon.off div{animation-play-state:paused}
+@keyframes marq{to{transform:translateX(-50%)}}
+
+/* SUBTRACT */
+.sub{position:relative;height:420svh;background:var(--cream)}
+.sub .stage{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(20px,4vw,60px);align-items:center;padding:80px max(5vw,18px) 40px;max-width:1340px;margin:0 auto}
+.kick{font-size:14px;font-weight:600;color:var(--crimson);margin:0 0 6px}
+.sub h2,.sec-h{margin:0 0 clamp(14px,2.4svh,28px);font:400 clamp(40px,5.4vw,76px)/.98 var(--serif);letter-spacing:-.01em;text-wrap:balance}
+.rows{display:grid;gap:clamp(8px,1.6svh,18px)}
+.row{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;align-items:center}
+.row .thumb{width:clamp(44px,6svh,64px);aspect-ratio:1;border-radius:50%;overflow:hidden;grid-row:span 2;opacity:calc(.35 + var(--q,0)*.65);transform:scale(calc(.85 + var(--q,0)*.15))}
+.row .thumb img{width:100%;height:100%;object-fit:cover}
+.out{position:relative;font:400 clamp(34px,4.4vw,64px)/1 var(--serif);white-space:nowrap;width:max-content;max-width:100%}
+.out .ch{display:inline-block;--d:clamp(0,(var(--q,0) - .38)*2.4,1);transform:translate3d(calc(var(--rx)*var(--d)*1.6em),calc(var(--ry)*var(--d)*-2.4em),0) rotate(calc(var(--rx)*var(--d)*140deg));opacity:calc(1 - var(--d)*1.1)}
+.out::after{content:"";position:absolute;left:-2%;right:-2%;top:54%;height:3px;background:var(--crimson);transform-origin:left;transform:scaleX(clamp(0,var(--q,0)*3.2,1));opacity:calc(1 - clamp(0,(var(--q,0) - .55)*4,1))}
+.in{grid-column:2;margin:0;font-size:clamp(14px,1.25vw,17px);line-height:1.45;color:var(--cocoa-s);max-width:44ch;opacity:clamp(0,(var(--q,0) - .5)*3,1);transform:translateY(calc((1 - clamp(0,(var(--q,0) - .5)*3,1))*10px))}
+.in b{color:var(--cocoa);font-weight:600}
+.sub-pics{position:relative;aspect-ratio:4/5;max-height:76svh;width:100%;border-radius:22px;overflow:hidden;background:var(--paper)}
+.sub-pics img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.08);transition:opacity .7s var(--ease),transform 1.4s var(--ease)}
+.sub-pics img.on{opacity:1;transform:none}
+.sub-pics figcaption{position:absolute;left:14px;bottom:14px;z-index:2;background:var(--cream);border-radius:999px;padding:7px 14px;font-size:14px;font-weight:600}
+@media(max-width:820px){.sub{height:380svh}.sub .stage{grid-template-columns:1fr;align-content:center;padding-top:76px}.sub-pics{display:none}.out{font-size:clamp(30px,9vw,44px)}}
+
+/* TEAR: one photo torn open to show the other */
+.tear{position:relative;height:260svh;background:var(--paper)}
+.tear .stage{display:grid;place-items:center}
+.t-box{position:relative;width:min(92vw,1100px);height:min(78svh,720px);border-radius:24px;overflow:hidden}
+.t-box img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.t-in{transform:scale(calc(1.18 - var(--q,0)*.18))}
+.t-half{position:absolute;inset:0;will-change:transform}
+.t-a{clip-path:polygon(0 0,57% 0,52% 18%,56% 34%,49% 52%,54% 70%,47% 86%,50% 100%,0 100%);transform:translate3d(calc(var(--s,0)*-62%),calc(var(--s,0)*4%),0) rotate(calc(var(--s,0)*-5deg))}
+.t-b{clip-path:polygon(57% 0,100% 0,100% 100%,50% 100%,47% 86%,54% 70%,49% 52%,56% 34%,52% 18%);transform:translate3d(calc(var(--s,0)*62%),calc(var(--s,0)*-3%),0) rotate(calc(var(--s,0)*5deg))}
+.t-half img{filter:drop-shadow(0 0 0 transparent)}
+.t-copy{position:absolute;inset:auto 0 0;padding:28px clamp(18px,3vw,36px);color:var(--cream);background:linear-gradient(180deg,transparent,rgba(42,26,20,.78));z-index:3;display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;opacity:clamp(0,(var(--q,0) - .55)*3,1)}
+.t-copy h3{margin:0;font:400 clamp(34px,4.8vw,64px)/1 var(--serif)}
+.t-copy p{margin:6px 0 0;max-width:52ch;font-size:15px;opacity:.9}
+.t-hint{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:4;color:var(--cream);text-align:center;opacity:calc(1 - var(--q,0)*5);pointer-events:none}
+.t-hint p{margin:0;font:italic 400 clamp(40px,6vw,88px)/1 var(--serif);text-shadow:0 2px 30px rgba(42,26,20,.5)}
+.t-head{position:absolute;top:calc(70px + 2svh);left:0;right:0;text-align:center;z-index:1}
+
+/* REEL: a film strip of signature bakes */
+.reel{position:relative;background:var(--cocoa);color:var(--cream)}
+.reel-h{padding:clamp(70px,10svh,120px) max(5vw,18px) 24px;max-width:1340px;margin:0 auto;display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap}
+.reel-h .kick{color:var(--gold)}
+.reel-h p.d{margin:0;max-width:40ch;color:rgba(251,246,238,.72)}
+.strip{--sp:repeating-linear-gradient(90deg,transparent 0 14px,rgba(251,246,238,.9) 14px 30px,transparent 30px 44px);position:relative;padding:26px 0}
+.strip::before,.strip::after{content:"";position:absolute;left:0;right:0;height:10px;background:var(--sp);opacity:.18;mask:radial-gradient(circle,#000 60%,transparent 62%) 0 0/44px 10px}
+.strip::before{top:8px}.strip::after{bottom:8px}
+.track{display:flex;gap:18px;padding:0 max(5vw,18px)}
+.film{flex:none;width:min(78vw,420px);scroll-snap-align:center}
+.film .pic{position:relative;aspect-ratio:4/5;border-radius:14px;overflow:hidden;background:#3a2a22}
+.film img{width:100%;height:100%;object-fit:cover;transform:scale(1.06);transition:transform 1.2s var(--ease)}
+.film:hover img{transform:scale(1.1)}
+.film h3{margin:14px 0 2px;font:400 clamp(28px,2.6vw,38px)/1.05 var(--serif)}
+.film .tl{margin:0;color:rgba(251,246,238,.7);font-size:15px}
+.film .row2{display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:10px}
+.price{font-weight:600;white-space:nowrap}
+.add{min-height:44px;padding:0 16px;border-radius:999px;border:0;background:var(--cream);color:var(--crimson);font-weight:600;font-size:14px;display:inline-flex;gap:6px;align-items:center;transition:transform .2s var(--ease),background .2s}
+.add:active{transform:scale(.95)}
+.add.in-box{background:var(--gold);color:var(--cocoa)}
+/* desktop: vertical scroll drives the strip sideways (sticky, transform only) */
+@media(min-width:900px) and (hover:hover){
+ .reel-run{height:calc(var(--n,8)*55svh)}
+ .reel-run .stage{display:flex;flex-direction:column;justify-content:center}
+ .track{transform:translate3d(calc(var(--p,0)*var(--shift,0px)*-1),0,0);will-change:transform}
+ .film{width:clamp(300px,26vw,400px)}
+}
+@media not ((min-width:900px) and (hover:hover)){
+ .reel-run .stage{position:static;height:auto}
+ .track{overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-bottom:6px;-webkit-overflow-scrolling:touch}
+ .track::-webkit-scrollbar{display:none}
+}
+.reel-nav{display:flex;gap:8px;justify-content:center;padding:8px 0 clamp(50px,8svh,90px)}
+.reel-nav button{width:48px;height:48px;border-radius:50%;border:1.5px solid rgba(251,246,238,.35);background:none;color:var(--cream);font-size:20px}
+@media(min-width:900px) and (hover:hover){.reel-nav{display:none}}
+
+/* MEANING */
+.mean{background:var(--crimson);color:var(--cream);padding:clamp(80px,14svh,160px) 0}
+.mean p{margin:0;font:400 clamp(36px,5.6vw,84px)/1.03 var(--serif);max-width:20ch;text-wrap:balance}
+.mean .w{opacity:calc(.2 + clamp(0,(var(--p,0)*1.7 - var(--k))*6,1)*.8);transition:opacity .2s}
+.mean .g{font-style:italic;color:#f0cf8a}
+
+/* STORY */
+.story{padding:clamp(80px,12svh,140px) 0;background:var(--cream)}
+.story .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(30px,6vw,90px);align-items:center}
+.stack{position:relative;aspect-ratio:1;max-width:560px;width:100%}
+.stack figure{position:absolute;margin:0;width:62%;aspect-ratio:4/5;border-radius:16px;overflow:hidden;box-shadow:0 30px 60px -30px rgba(42,26,20,.45);transform:translate3d(0,calc((var(--p,.5) - .5)*var(--y)),0) rotate(var(--r))}
+.stack figure img{width:100%;height:100%;object-fit:cover}
+.stack figure:nth-child(1){left:0;top:4%;--r:-6deg;--y:80px}
+.stack figure:nth-child(2){right:0;top:0;--r:5deg;--y:-60px}
+.stack figure:nth-child(3){left:18%;bottom:0;--r:-1deg;--y:30px;width:58%}
+.story p{color:var(--cocoa-s);margin:0 0 14px;max-width:52ch}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:28px;padding-top:22px;border-top:1px solid rgba(42,26,20,.12)}
+.facts b{display:block;font:400 clamp(40px,4.4vw,60px)/1 var(--serif);color:var(--crimson);font-variant-numeric:tabular-nums}
+.facts span{font-size:14px;line-height:1.35;color:var(--cocoa-s);display:block;margin-top:6px}
+@media(max-width:820px){.story .wrap{grid-template-columns:1fr}.stack{max-width:440px;margin:0 auto}}
+
+/* MENU */
+.menu{background:var(--paper);padding:clamp(80px,12svh,130px) 0}
+.menu-top{display:flex;justify-content:space-between;align-items:end;gap:18px;flex-wrap:wrap;margin-bottom:22px}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid rgba(42,26,20,.16);background:transparent;font-size:15px;font-weight:500}
+.chip[aria-pressed=true]{background:var(--cocoa);color:var(--cream);border-color:var(--cocoa)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:clamp(14px,2vw,24px)}
+.card{background:var(--cream);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;animation:pop .5s var(--ease) both}
+@keyframes pop{from{opacity:0;transform:translateY(14px)}}
+.card .pic{aspect-ratio:1;overflow:hidden;background:var(--sand)}
+.card img{width:100%;height:100%;object-fit:cover;transition:transform .8s var(--ease)}
+@media(hover:hover){.card:hover img{transform:scale(1.05)}}
+.card .bd{padding:14px 16px 16px;display:flex;flex-direction:column;gap:4px;flex:1}
+.card h3{margin:0;font:400 26px/1.1 var(--serif)}
+.card .tl{margin:0;font-size:14px;color:var(--cocoa-s);flex:1}
+.card .tags{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 2px}
+.card .tags span{font-size:12px;padding:3px 8px;border-radius:999px;background:var(--paper);color:var(--cocoa-s)}
+.card .row2{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px}
+.card .add{background:var(--crimson);color:var(--cream)}
+.card .add.in-box{background:var(--gold);color:var(--cocoa)}
+
+/* ORDER + FOOTER */
+.order{background:var(--crimson);color:var(--cream);padding:clamp(80px,12svh,140px) 0 0;overflow:hidden}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin:34px 0 0;padding:0;list-style:none;counter-reset:s}
+.steps li{border-top:1px solid rgba(251,246,238,.3);padding-top:16px}
+.steps b{display:block;font:400 28px/1.1 var(--serif);margin-bottom:6px}
+.steps span{font-size:15px;color:rgba(251,246,238,.78)}
+@media(max-width:820px){.steps{grid-template-columns:1fr 1fr}}
+@media(max-width:480px){.steps{grid-template-columns:1fr}}
+.big-cta{display:block;margin-top:clamp(50px,8svh,90px);padding:clamp(28px,5svh,50px) max(5vw,18px);background:var(--cream);color:var(--crimson);text-decoration:none;text-align:center}
+.big-cta span{display:block;font:400 clamp(44px,9vw,140px)/.95 var(--serif);letter-spacing:-.02em;transition:letter-spacing .6s var(--ease)}
+@media(hover:hover){.big-cta:hover span{letter-spacing:0}}
+.big-cta small{font-size:15px;color:var(--cocoa-s)}
+footer{background:var(--cocoa);color:rgba(251,246,238,.8);padding:40px 0 calc(90px + env(safe-area-inset-bottom));font-size:15px}
+footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+footer p{margin:0 0 6px}
+footer .serif{font-size:28px;color:var(--cream)}
+
+/* BOX: a bakery box that fills as you add */
+.box-bar{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));z-index:45;transform:translate(-50%,140%);transition:transform .5s var(--ease);display:flex;align-items:center;gap:12px;background:var(--cocoa);color:var(--cream);border-radius:999px;padding:6px 6px 6px 8px;box-shadow:0 18px 40px -14px rgba(42,26,20,.6);border:0;min-height:56px;width:max-content;max-width:calc(100vw - 24px)}
+body.has-box .box-bar{transform:translate(-50%,0)}
+.box-bar.bump{animation:bump .5s var(--ease)}
+@keyframes bump{40%{transform:translate(-50%,0) scale(1.06)}}
+.box-ico{width:44px;height:44px;border-radius:50%;background:var(--gold);display:grid;place-items:center;color:var(--cocoa);font-weight:700;position:relative}
+.box-ico svg{width:24px;height:24px}
+.box-ico b{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;border-radius:10px;background:var(--cream);color:var(--crimson);font-size:12px;display:grid;place-items:center;padding:0 5px}
+.box-bar .t{font-weight:600;font-size:15px;padding-right:6px;white-space:nowrap}
+.box-bar .go{background:var(--cream);color:var(--crimson);border-radius:999px;padding:0 16px;min-height:44px;display:inline-flex;align-items:center;font-weight:600;font-size:14px;white-space:nowrap}
+.sheet{position:fixed;inset:0;z-index:60;display:none}
+.sheet.open{display:block}
+.sheet .bg{position:absolute;inset:0;background:rgba(42,26,20,.45);animation:fade .3s forwards;opacity:0}
+.sheet .pn{position:absolute;left:0;right:0;bottom:0;max-height:82svh;overflow:auto;background:var(--cream);border-radius:24px 24px 0 0;padding:22px max(5vw,18px) calc(22px + env(safe-area-inset-bottom));animation:up .45s var(--ease)}
+@media(min-width:700px){.sheet .pn{left:auto;right:20px;bottom:20px;width:420px;border-radius:24px}}
+@keyframes up{from{transform:translateY(100%)}}
+.sheet h3{margin:0 0 12px;font:400 34px/1 var(--serif)}
+.li{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid rgba(42,26,20,.1)}
+.li img{width:52px;height:52px;border-radius:10px;object-fit:cover}
+.li .n{font-weight:600;font-size:15px;line-height:1.25}
+.li .p{font-size:13px;color:var(--cocoa-s)}
+.qty{display:flex;align-items:center;gap:4px}
+.qty button{width:36px;height:36px;border-radius:50%;border:1.5px solid rgba(42,26,20,.18);background:none;font-size:18px;line-height:1}
+.qty span{min-width:20px;text-align:center;font-weight:600}
+.sheet .acts{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.sheet .note{font-size:13px;color:var(--cocoa-s);margin:10px 0 0}
+.x{position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:50%;border:0;background:var(--paper);font-size:20px}
+.fly{position:fixed;z-index:70;width:56px;height:56px;border-radius:50%;object-fit:cover;pointer-events:none;box-shadow:0 10px 20px rgba(0,0,0,.25)}
+
+@media (prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}
+ .hero{height:auto}.hero .stage{height:100svh}
+ .frame{position:relative;inset:auto;transform:none;width:auto;height:70svh;border-radius:0}
+ .h-copy,.f-line{transform:none;opacity:1}
+ .sub,.tear,.reel-run{height:auto}
+ .sub .stage,.tear .stage,.reel-run .stage{position:static;height:auto;padding-block:80px}
+ .row,.t-box{--q:1;--s:1}.out .ch{opacity:1;transform:none}.out::after{opacity:1;transform:none}
+ .t-half{display:none}.t-box{--q:1}
+ .track{transform:none!important;overflow-x:auto;scroll-snap-type:x mandatory}
+ .mean .w{opacity:1}
+}
+</style>
+</head>
+<body>
+<header class="hdr" id="hdr">
+  <a class="logo" href="#top" aria-label="Citta Comida, back to top"><svg viewBox="0 0 200 200" aria-hidden="true"><use href="#hib"/></svg>Citta Comida</a>
+  <nav aria-label="Main">
+    <a class="l" href="#leave-out">What we leave out</a>
+    <a class="l" href="#reel">Signature bakes</a>
+    <a class="l" href="#story">Our story</a>
+    <a class="l" href="#menu">Menu</a>
+    <a class="btn btn-cream" href="#menu">Order</a>
+  </nav>
+</header>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><g id="hib" fill="none" stroke="currentColor" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"><path d="M100 108C92 84 88 56 104 42c12-10 24-2 22 14 2-12 18-16 20-4 6 14-18 40-46 56z"/><path d="M100 108c22-20 50-28 68-16 14 10 8 26-8 26 16 2 18 18 4 22-18 6-46-12-64-32z"/><path d="M100 108c22 8 42 30 40 52-2 14-18 16-24 4 4 14-10 22-20 12-12-14-8-44 4-68z"/><path d="M100 108c-20 14-48 22-64 10-12-10-6-26 10-26-16-2-16-18-2-20 18-4 42 16 56 36z"/><path d="M100 108c-24-4-44-24-40-46 2-14 18-16 24-4-4-14 12-22 20-10 8 14 4 42-4 60z"/><path d="M100 108c20-24 40-48 62-74"/></g></defs></svg>
+
+<main id="top">
+<!-- REEL 1: flour dust becomes the hibiscus, then dusts the cake -->
+<section class="hero" data-p="hero" aria-labelledby="h1">
+  <div class="stage">
+    <canvas id="dust" aria-hidden="true"></canvas>
+    <svg class="mark-fallback" viewBox="0 0 200 200" aria-hidden="true"><use href="#hib"/></svg>
+    <div class="frame" aria-hidden="true"><img src="https://cdn.shopify.com/s/files/1/0780/8968/3251/files/Black_Dark_Forest2_2.jpg?width=1200" srcset="https://cdn.shopify.com/s/files/1/0780/8968/3251/files/Black_Dark_Forest2_2.jpg?width=700 700w,https://cdn.shopify.com/s/files/1/0780/8968/3251/files/Black_Dark_Forest2_2.jpg?width=1200 1200w,https://cdn.shopify.com/s/files/1/0780/8968/3251/files/Black_Dark_Forest2_2.jpg?width=1800 1800w" sizes="100vw" alt="" fetchpriority="high"></div>
+    <div class="h-copy">
+      <h1 id="h1" aria-label="Citta Comida"><span aria-hidden="true" style="--i:0">C</span><span aria-hidden="true" style="--i:1">i</span><span aria-hidden="true" style="--i:2">t</span><span aria-hidden="true" style="--i:3">t</span><span aria-hidden="true" style="--i:4">a</span><span aria-hidden="true" style="--i:5">&nbsp;</span><span aria-hidden="true" style="--i:6">C</span><span aria-hidden="true" style="--i:7">o</span><span aria-hidden="true" style="--i:8">m</span><span aria-hidden="true" style="--i:9">i</span><span aria-hidden="true" style="--i:10">d</span><span aria-hidden="true" style="--i:11">a</span></h1>
+      <p class="h-sub">Healthier, eggless bakes from a women-led kitchen in Andheri. <em>Food for your mind &amp; soul.</em></p>
+      <div class="h-cta"><a class="btn btn-cream" href="#menu">See all 26 bakes</a><a class="btn btn-line" href="#leave-out">What we leave out</a></div>
+    </div>
+    <div class="f-line"><p>The Dark Forest. Nothing refined.</p><small>Whole wheat sponge · sour cherry · real couverture ganache</small></div>
+  </div>
+</section>
+
+<div class="ribbon" aria-label="Our promises"><div><span>No refined sugar</span><i>✦</i><span>No maida</span><i>✦</i><span>100% eggless</span><i>✦</i><span>Real couverture</span><i>✦</i><span>Whole wheat</span><i>✦</i><span>Baked fresh in Andheri</span><i>✦</i><span>Delivered across Mumbai</span><i>✦</i><span>No refined sugar</span><i>✦</i><span>No maida</span><i>✦</i><span>100% eggless</span><i>✦</i><span>Real couverture</span><i>✦</i><span>Whole wheat</span><i>✦</i><span>Baked fresh in Andheri</span><i>✦</i><span>Delivered across Mumbai</span><i>✦</i></div></div>
+
+<!-- REEL 2: the subtraction -->
+<section class="sub" id="leave-out" data-p="sub" aria-labelledby="sub-h">
+  <div class="stage">
+    <div>
+      <p class="kick">Reel two</p>
+      <h2 id="sub-h">What we leave out.</h2>
+      <div class="rows"><div class="row"><div class="thumb"><img loading="lazy" src="https://cdn.shopify.com/s/files/1/0780/8968/3251/files/image.heic?width=160&format=jpg" alt=""></div><div class="out" aria-hidden="true"><span class="ch" style="--rx:0.53;--ry:-0.23">R</span><span class="ch" style="--rx:0.80;--ry:-0.29">e</span><span class="ch" style="--rx:0.71;--ry:-0.06">f</span><span class="ch" style="--rx:0.30;--ry:0.06">i</span><span class="ch" style="--rx:0.28;--ry:-0.00">n</span><span class="ch" style="--rx:0.31;--ry:-0.28">e</span><span class="ch" style="--rx:0.61;--ry:0.31">d</span><span class="ch" style="--rx:0.36;--ry:-0.17">&nbsp;</span><span class="ch" style="--rx:0.78;--ry:0.41">s</span><span class="ch" style="--rx:0.74;--ry:-0.03">u</span><span class="ch" style="--rx:1.08;--ry:-0.31">g</span><span class="ch" style="--rx:0.98;--ry:-0.12">a</span><span class="ch" style="--rx:0.37;--ry:-0.26">r</span></div><p class="in"><b>No refined sugar.</b> Unrefined raw sugar, jaggery and fruit do the sweetening.</p></div><div class="row"><div class="thumb"><img loading="lazy" src="https://cdn.shopify.com/s/files/1/0780/8968/3251/files/CD00D9FF-3856-45C4-A134-94612C47C3D5.jpg?width=160" alt=""></div><div class="out" aria-hidden="true"><span class="ch" style="--rx:0.51;--ry:0.30">M</span><span class="ch" style="--rx:0.40;--ry:0.12">a</span><span class="ch" style="--rx:0.79;--ry:-0.05">i</span><span class="ch" style="--rx:0.72;--ry:-0.30">d</span><span class="ch" style="--rx:0.30;--ry:-0.19">a</span></div><p class="in"><b>No maida.</b> Whole wheat and our own gluten-free blends, chosen for flavour and fibre.</p></div><div class="row"><div class="thumb"><img loading="lazy" src="https://cdn.shopify.com/s/files/1/0780/8968/3251/files/LemonRaspberryCheesecake1_2.jpg?width=160" alt=""></div><div class="out" aria-hidden="true"><span class="ch" style="--rx:0.83;--ry:-0.01">E</span><span class="ch" style="--rx:0.52;--ry:0.12">g</span><span class="ch" style="--rx:0.64;--ry:-0.11">g</span><span class="ch" style="--rx:0.93;--ry:0.21">s</span></div><p class="in"><b>No eggs.</b> Every bake is eggless, with vegan, gluten-free and keto options across the menu.</p></div><div class="row"><div class="thumb"><img loading="lazy" src="https://cdn.shopify.com/s/files/1/0780/8968/3251/files/image_33704d4b-1a8b-4696-a8f2-93047c0263b1.jpg?width=160" alt=""></div><div class="out" aria-hidden="true"><span class="ch" style="--rx:0.46;--ry:0.11">C</span><span class="ch" style="--rx:0.70;--ry:0.35">o</span><span class="ch" style="--rx:0.87;--ry:-0.12">m</span><span class="ch" style="--rx:1.08;--ry:-0.26">p</span><span class="ch" style="--rx:0.61;--ry:0.26">o</span><span class="ch" style="--rx:0.38;--ry:0.04">u</span><span class="ch" style="--rx:0.28;--ry:0.18">n</span><span class="ch" style="--rx:0.90;--ry:0.11">d</span><span class="ch" style="--rx:0.99;--ry:-0.10">&nbsp;</span><span class="ch" style="--rx:0.84;--ry:0.13">c</span><span class="ch" style="--rx:0.74;--ry:0.01">h</span><span class="ch" style="--rx:0.96;--ry:0.41">o</span><span class="ch" style="--rx:0.65;--ry:0.18">c</span><span class="ch" style="--rx:0.30;--ry:0.21">o</span><span class="ch" style="--rx:0.80;--ry:0.44">l</span><span class="ch" style="--rx:0.95;--ry:-0.12">a</span><span class="ch" style="--rx:0.58;--ry:0.18">t</span><span class="ch" style="--rx:0.27;--ry:0.02">e</span></div><p class="in"><b>No compound chocolate.</b> Real couverture with cocoa butter in every ganache, cookie and spread.</p></div></div>
+    </div>
+    <figure class="sub-pics" aria-hidden="true"><img loading="lazy" decoding="async" data-cap="Banana Walnut Tea Cake" src="https://cdn.shopify.com/s/files/1/0780/8968/3251/files/image.heic?width=900&format=jpg" srcset="https://cdn.shopify.com/s/files/1/0780/8968/3251/files/image.heic?width=600&format=jpg 600w,https://cdn.shopify.com/s/files/1/0780/8968/3251/files/image.heic?width=900&format=jpg 900w,https://cdn.shopify.com/s/files/1/0780/8968/3251/files/image.heic?width=1300&format=jpg 1300w" sizes="40vw" alt=""><img loading="lazy" decoding="async" data-cap="Sandwich Loaf" src="https://cdn.shopify.com/s/files/1/0780/8968/3251/files/CD00D9FF-3856-45C4-A134-94612C47C3D5.jpg?width=900" srcset="https://cdn.shopify.com/s/files/1/0780/8968/3251/files/CD00D9FF-3856-45C4-A134-94612C47C3D5.jpg?width=600 600w,https://cdn.shopify.com/s/files/1/0780/8968/3251/files/CD00D9FF-3856-45C4-A134-94612C47C3D5.jpg?width=900 900w,https://cdn.shopify.com/s/files/1/0780/8968/3251/files/CD00D9FF-3856-45C4-A134-94612C47C3D5.jpg?width=1300 1300w" sizes="40vw" alt=""><img loading="lazy" decoding="async" data-cap="Lemon Berry Cheesecake" src="https://cdn.shopify.com/s/files/1/0780/8968/3251/files/LemonRaspberryCheesecake1_2.jpg?width=900" srcset="https://cdn.shopify.com/s/files/1/0780/8968/3251/files/LemonRaspberryCheesecake1_2.jpg?width=600 600w,https://cdn.shopify.com/s/files/1/0780/8968/3251/files/LemonRaspberryCheesecake1_2.jpg?width=900 900w,https://cdn.shopify.com/s/files/1/0780/8968/3251/files/LemonRaspberryCheesecake1_2.jpg?width=1300 1300w" sizes="40vw" alt=""><img loading="lazy" decoding="async" data-cap="Sea Salt Chocolate Cookies" src="https://cdn.shopify.com/s/files/1/0780/8968/3251/files/image_33704d4b-1a8b-4696-a8f2-93047c0263b1.jpg?width=900" srcset="https://cdn.shopify.com/s/files/1/0780/8968/3251/files/image_33704d4b-1a8b-4696-a8f2-93047c0263b1.jpg?width=600 600w,https://cdn.shopify.com/s/files/1/0780/8968/3251/files/image_33704d4b-1a8b-4696-a8f2-93047c0263b1.jpg?width=900 900w,https://cdn.shopify.com/s/files/1/0780/8968/3251/files/image_33704d4b-1a8b-4696-a8f2-93047c0263b1.jpg?width=1300 1300w" sizes="40vw" alt=""><figcaption id="subcap"></figcaption></figure>
+  </div>
+</section>
+
+<!-- REEL 3: tear it open -->
+<section class="tear" data-p="tear" aria-labelledby="tear-h">
+  <div class="stage">
+    <div class="t-box">
+      <img class="t-in" src="https://cdn.shopify.com/s/files/1/0780/8968/3251/files/KoreanGarlicBun2_2.jpg?width=1400" srcset="https://cdn.shopify.com/s/files/1/0780/8968/3251/files/KoreanGarlicBun2_2.jpg?width=800 800w,https://cdn.shopify.com/s/files/1/0780/8968/3251/files/KoreanGarlicBun2_2.jpg?width=1400 1400w" sizes="92vw" alt="A Korean garlic bun torn open by hand, cream cheese and garlic butter inside" loading="lazy">
+      <div class="t-half t-a"><img src="https://cdn.shopify.com/s/files/1/0780/8968/3251/files/KoreanGarlicBun1_1.jpg?width=1400" srcset="https://cdn.shopify.com/s/files/1/0780/8968/3251/files/KoreanGarlicBun1_1.jpg?width=800 800w,https://cdn.shopify.com/s/files/1/0780/8968/3251/files/KoreanGarlicBun1_1.jpg?width=1400 1400w" sizes="92vw" alt="" loading="lazy"></div>
+      <div class="t-half t-b"><img src="https://cdn.shopify.com/s/files/1/0780/8968/3251/files/KoreanGarlicBun1_1.jpg?width=1400" srcset="https://cdn.shopify.com/s/files/1/0780/8968/3251/files/KoreanGarlicBun1_1.jpg?width=800 800w,https://cdn.shopify.com/s/files/1/0780/8968/3251/files/KoreanGarlicBun1_1.jpg?width=1400 1400w" sizes="92vw" alt="" loading="lazy"></div>
+      <div class="t-hint" aria-hidden="true"><p>Keep scrolling to tear one open.</p></div>
+      <div class="t-copy">
+        <div><h3 id="tear-h">Korean Garlic Buns</h3><p>Pillowy whole-wheat buns filled with cream cheese, roasted garlic butter and a bite of green chilli. You will not stop at one.</p></div>
+        <div style="display:flex;gap:12px;align-items:center"><span class="price">from ₹393</span><button class="add" data-add="korean-garlic-bun">Add to box</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- REEL 4: signature film strip -->
+<section class="reel" id="reel" aria-labelledby="reel-h">
+  <div class="reel-h">
+    <div><p class="kick">Reel four</p><h2 class="sec-h" id="reel-h" style="margin:0">The signature bakes.</h2></div>
+    <p class="d">Eight bakes people come back for. On a phone, swipe the strip. On a computer, just keep scrolling.</p>
+  </div>
+  <div class="reel-run" style="--n:8" data-p="reel">
+    <div class="stage">
+      <div class="strip"><div class="track" id="track"><article class="film"><div class="pic"><img loading="lazy" decoding="async" src="https://cdn.shopify.com/s/files/1/0780/8968/3251/files/Black_Dark_Forest1_1.jpg?width=700" srcset="https://cdn.shopify.com/s/files/1/0780/8968/3251/files/Black_Dark_Forest1_1.jpg?width=400 400w,https://cdn.shopify.com/s/files/1/0780/8968/3251/files/Black_Dark_Forest1_1.jpg?width=700 700w,https://cdn.shopify.com/s/files/1/0780/8968/3251/files/Black_Dark_Forest1_1.jpg?width=1000 1000w" sizes="(max-width:900px) 78vw, 26vw" alt="Dark Forest Cake"></div><h3>Dark Forest Cake</h3><p class="tl">The classic your mum secretly loved too.</p><div class="row2"><span class="price">from ₹389</span><button class="add" type="button" data-add="black-dark-forest">Add to box</button></div></article><article class="film"><div class="pic"><img loading="lazy" decoding="async" src="https://cdn.shopify.com/s/files/1/0780/8968/3251/files/LemonRaspberryCheesecake1_2.jpg?width=700" srcset="https://cdn.shopify.com/s/files/1/0780/8968/3251/files/LemonRaspberryCheesecake1_2.jpg?width=400 400w,https://cdn.shopify.com/s/files/1/0780/8968/3251/files/LemonRaspberryCheesecake1_2.jpg?width=700 700w,https://cdn.shopify.com/s/files/1/0780/8968/3251/files/LemonRaspberryCheesecake1_2.jpg?width=1000 1000w" sizes="(max-width:900px) 78vw, 26vw" alt="Lemon Berry Cheesecake"></div><h3>Lemon Berry Cheesecake</h3><p class="tl">A little zing for the perfect balance of happiness.</p><div class="row2"><span class="price">from ₹345</span><button class="add" type="button" data-add="lemon-raspberry-cheesecake">Add to box</button></div></article><article class="film"><div class="pic"><img loading="lazy" decoding="async" src="https://cdn.shopify.com/s/files/1/0780/8968/3251/files/image_7c6c3c15-c747-4e2b-922d-f962da2254ae.jpg?width=700" srcset="https://cdn.shopify.com/s/files/1/0780/8968/3251/files/image_7c6c3c15-c747-4e2b-922d-f962da2254ae.jpg?width=400 400w,https://cdn.shopify.com/s/files/1/0780/8968/3251/files/image_7c6c3c15-c747-4e2b-922d-f962da2254ae.jpg?width=700 700w,https://cdn.shopify.com/s/files/1/0780/8968/3251/files/image_7c6c3c15-c747-4e2b-922d-f962da2254ae.jpg?width=1000 1000w" sizes="(max-width:900px) 78vw, 26vw" alt="Chocolate Cheesecake"></div><h3>Chocolate Cheesecake</h3><p class="tl">Our everlasting flavour, for the chocolate devoted.</p><div class="row2"><span class="price">from ₹375</span><button class="add" type="button" data-add="chocolate-cheesecake">Add to box</button></div></article><article class="film"><div class="pic"><img loading="lazy" decoding="async" src="https://cdn.shopify.com/s/files/1/0780/8968/3251/files/image.jpg?width=700" srcset="https://cdn.shopify.com/s/files/1/0780/8968/3251/files/image.jpg?width=400 400w,https://cdn.shopify.com/s/files/1/0780/8968/3251/files/image.jpg?width=700 700w,https://cdn.shopify.com/s/files/1/0780/8968/3251/files/image.jpg?width=1000 1000w" sizes="(max-width:900px) 78vw, 26vw" alt="Chocolate Babka"></div><h3>Chocolate Babka</h3><p class="tl">Braided, buttery, ribboned with dark chocolate.</p><div class="row2"><span class="price">from ₹210</span><button class="add" type="button" data-add="babka">Add to box</button></div></article><article class="film"><div class="pic"><img loading="lazy" decoding="async" src="https://cdn.shopify.com/s/files/1/0780/8968/3251/files/image_8fd6d9be-01ed-45be-b14f-469dbce40fd4.jpg?width=700" srcset="https://cdn.shopify.com/s/files/1/0780/8968/3251/files/image_8fd6d9be-01ed-45be-b14f-469dbce40fd4.jpg?width=400 400w,https://cdn.shopify.com/s/files/1/0780/8968/3251/files/image_8fd6d9be-01ed-45be-b14f-469dbce40fd4.jpg?width=700 700w,https://cdn.shopify.com/s/files/1/0780/8968/3251/files/image_8fd6d9be-01ed-45be-b14f-469dbce40fd4.jpg?width=1000 1000w" sizes="(max-width:900px) 78vw, 26vw" alt="Tiramisu"></div><h3>Tiramisu</h3><p class="tl">A burst of flavour, in a jar.</p><div class="row2"><span class="price">₹369</span><button class="add" type="button" data-add="tiramisu">Add to box</button></div></article><article class="film"><div class="pic"><img loading="lazy" decoding="async" src="https://cdn.shopify.com/s/files/1/0780/8968/3251/files/9BD2D929-19DA-47A0-9BF7-955D495FD40E.jpg?width=700" srcset="https://cdn.shopify.com/s/files/1/0780/8968/3251/files/9BD2D929-19DA-47A0-9BF7-955D495FD40E.jpg?width=400 400w,https://cdn.shopify.com/s/files/1/0780/8968/3251/files/9BD2D929-19DA-47A0-9BF7-955D495FD40E.jpg?width=700 700w,https://cdn.shopify.com/s/files/1/0780/8968/3251/files/9BD2D929-19DA-47A0-9BF7-955D495FD40E.jpg?width=1000 1000w" sizes="(max-width:900px) 78vw, 26vw" alt="Pesto Pinwheels"></div><h3>Pesto Pinwheels</h3><p class="tl">Stretch, pull, repeat.</p><div class="row2"><span class="price">from ₹249</span><button class="add" type="button" data-add="pesto-pinwheels">Add to box</button></div></article><article class="film"><div class="pic"><img loading="lazy" decoding="async" src="https://cdn.shopify.com/s/files/1/0780/8968/3251/files/315E3FA2-A72E-4A55-8D98-923C7CA549A7.jpg?width=700" srcset="https://cdn.shopify.com/s/files/1/0780/8968/3251/files/315E3FA2-A72E-4A55-8D98-923C7CA549A7.jpg?width=400 400w,https://cdn.shopify.com/s/files/1/0780/8968/3251/files/315E3FA2-A72E-4A55-8D98-923C7CA549A7.jpg?width=700 700w,https://cdn.shopify.com/s/files/1/0780/8968/3251/files/315E3FA2-A72E-4A55-8D98-923C7CA549A7.jpg?width=1000 1000w" sizes="(max-width:900px) 78vw, 26vw" alt="Baked Vada Pav"></div><h3>Baked Vada Pav</h3><p class="tl">Mumbai&#x27;s street icon, with a baker&#x27;s twist.</p><div class="row2"><span class="price">from ₹150</span><button class="add" type="button" data-add="baked-vada-pav">Add to box</button></div></article><article class="film"><div class="pic"><img loading="lazy" decoding="async" src="https://cdn.shopify.com/s/files/1/0780/8968/3251/files/image_33704d4b-1a8b-4696-a8f2-93047c0263b1.jpg?width=700" srcset="https://cdn.shopify.com/s/files/1/0780/8968/3251/files/image_33704d4b-1a8b-4696-a8f2-93047c0263b1.jpg?width=400 400w,https://cdn.shopify.com/s/files/1/0780/8968/3251/files/image_33704d4b-1a8b-4696-a8f2-93047c0263b1.jpg?width=700 700w,https://cdn.shopify.com/s/files/1/0780/8968/3251/files/image_33704d4b-1a8b-4696-a8f2-93047c0263b1.jpg?width=1000 1000w" sizes="(max-width:900px) 78vw, 26vw" alt="Sea Salt Chocolate Cookies"></div><h3>Sea Salt Chocolate Cookies</h3><p class="tl">Classic firsts. Easily the first thing to try.</p><div class="row2"><span class="price">₹420</span><button class="add" type="button" data-add="see-salt-cookies">Add to box</button></div></article></div></div>
+    </div>
+  </div>
+  <div class="reel-nav"><button type="button" data-dir="-1" aria-label="Previous bake">←</button><button type="button" data-dir="1" aria-label="Next bake">→</button></div>
+</section>
+
+<!-- REEL 5: the name -->
+<section class="mean" data-p="mean" data-mode="view" aria-label="What the name means">
+  <div class="wrap"><p><span class="w g">Citta</span> <span class="w">is</span> <span class="w">Sanskrit</span> <span class="w">for</span> <span class="w g">mindful.</span> <span class="w g">Comida</span> <span class="w">is</span> <span class="w">Spanish</span> <span class="w">for</span> <span class="w g">food.</span> <span class="w">Everything</span> <span class="w">that</span> <span class="w">leaves</span> <span class="w">our</span> <span class="w">kitchen</span> <span class="w">is</span> <span class="w">made</span> <span class="w">with</span> <span class="w">that</span> <span class="w">intention.</span> </p></div>
+</section>
+
+<!-- REEL 6: the kitchen -->
+<section class="story" id="story" data-p="story" data-mode="view" aria-labelledby="story-h">
+  <div class="wrap">
+    <div class="stack" aria-hidden="true"><figure><img loading="lazy" decoding="async" src="https://cdn.shopify.com/s/files/1/0780/8968/3251/files/4C397CB2-4031-4CCB-A5D5-1DA952F2DA1E.jpg?width=700" alt=""></figure><figure><img loading="lazy" decoding="async" src="https://cdn.shopify.com/s/files/1/0780/8968/3251/files/KoreanGarlicBun1_1.jpg?width=700" alt=""></figure><figure><img loading="lazy" decoding="async" src="https://cdn.shopify.com/s/files/1/0780/8968/3251/files/image_7c6c3c15-c747-4e2b-922d-f962da2254ae.jpg?width=700" alt=""></figure></div>
+    <div>
+      <p class="kick">Reel six</p>
+      <h2 class="sec-h" id="story-h">A women-led kitchen of thirteen, started with cookies for friends.</h2>
+      <p>Our founder Manasvvi came home to Mumbai from business school in Nottingham and started baking for the people she loved: cookies, cakes, endless trials. In August 2020 that became Citta Comida, healthier bakes for everyone else.</p>
+      <p>Since moving into our cloud bakery in 2023, we've built a menu that meets different nutrition needs without forgetting a real budget. We ask for feedback constantly, and we act on it.</p>
+      <div class="facts" id="facts">
+        <div><b data-to="2020" data-from="1990">2020</b><span>first bakes, August</span></div>
+        <div><b data-to="2023" data-from="1990">2023</b><span>into our Andheri cloud bakery</span></div>
+        <div><b data-to="13" data-from="0">13</b><span>women in the kitchen</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- the full menu -->
+<section class="menu" id="menu" aria-labelledby="menu-h">
+  <div class="wrap">
+    <div class="menu-top">
+      <div><p class="kick">The whole counter</p><h2 class="sec-h" id="menu-h" style="margin:0">26 bakes. Zero eggs.</h2></div>
+      <div class="chips" role="group" aria-label="Filter the menu" id="chips"></div>
+    </div>
+    <div class="grid" id="grid"></div>
+  </div>
+</section>
+
+<section class="order" aria-labelledby="order-h">
+  <div class="wrap">
+    <p class="kick" style="color:#f0cf8a">The last reel</p>
+    <h2 class="sec-h" id="order-h" style="max-width:16ch">Order with one WhatsApp message.</h2>
+    <ol class="steps">
+      <li><b>Pick your bakes</b><span>Add them to your box here, or note them from the menu.</span></li>
+      <li><b>Send one message</b><span>Your list, delivery address and date. We confirm within the hour.</span></li>
+      <li><b>Pay by UPI or bank transfer</b><span>No cash on delivery: it keeps things simple and safe for our team.</span></li>
+      <li><b>Delivered, or pick it up</b><span>Sent with a delivery partner such as Swiggy Genie or Uber, or collect it from us in Andheri.</span></li>
+    </ol>
+  </div>
+  <a class="big-cta" id="bigcta" href="https://wa.me/919004439235?text=Hi%20Citta%20Comida!%20I'd%20like%20to%20place%20an%20order." target="_blank" rel="noopener"><span>Say hello on WhatsApp</span><small>+91 90044 39235 · Delivering across Mumbai, Thane &amp; Navi Mumbai</small></a>
+</section>
+</main>
+<footer>
+  <div class="wrap">
+    <div><p class="serif">Citta Comida</p><p>Food for your mind &amp; soul. Cloud bakery, Andheri, Mumbai.</p><p>UPI and bank transfer · No cash on delivery</p></div>
+    <div><p><a href="https://www.instagram.com/cittacomida" target="_blank" rel="noopener">Instagram @cittacomida</a></p><p>WhatsApp +91 90044 39235</p><p>Corporate and bulk gifting: message us on WhatsApp.</p></div>
+  </div>
+</footer>
+
+<p class="tag" aria-hidden="true">Concept preview · not the live site</p>
+<button class="box-bar" id="boxbar" type="button" aria-label="Open your box"><span class="box-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 9h18l-1.5 11h-15z"/><path d="M3 9l3-5h12l3 5"/><path d="M9 13h6"/></svg><b id="boxn">0</b></span><span class="t" id="boxt">Your box</span><span class="go">Review &amp; send</span></button>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-h"><div class="bg" data-close></div><div class="pn"><button class="x" data-close aria-label="Close">×</button><h3 id="sheet-h">Your box</h3><div id="lines"></div><div class="acts"><a class="btn btn-red" id="send" target="_blank" rel="noopener" href="#">Send this box on WhatsApp</a><button class="btn" style="background:var(--paper)" data-close>Keep browsing</button></div><p class="note">Sizes, flavours and the delivery date get confirmed on WhatsApp. Prices shown are starting prices.</p></div></div>
+
+<script src="data.js?v=ad5788b3"></script>
+<script src="app.js?v=ad5788b3"></script>
+
+</body>
+</html>
