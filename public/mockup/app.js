@@ -19,7 +19,7 @@ const CR={"Everything":()=>true,
 const chips=document.getElementById("chips"),dial=document.getElementById("dial"),drum=document.getElementById("drum"),ttph=document.getElementById("ttph"),ttxt=document.getElementById("ttxt"),tti=document.getElementById("tti"),tcap=document.getElementById("tcap");
 chips.innerHTML=Object.keys(CR).map((c,i)=>`<button class="chip" type="button" aria-pressed="${i===0}" data-c="${esc(c)}">${esc(c)}<span class="count">${P.filter(CR[c]).length}</span></button>`).join("");
 
-let phTok=0,L=P.slice(),sel=0,pos=0,goal=0,raf=0,dragged=false,its=[];
+let phTok=0,L=P.slice(),sel=0,pos=0,goal=0,dRaf=0,dragged=false,its=[];
 const ANG=17;
 function R(){return Math.max(90,dial.clientHeight*.42)}
 function paint(){const r=R();dial.style.setProperty("--R",r+"px");
@@ -27,8 +27,8 @@ function paint(){const r=R();dial.style.setProperty("--R",r+"px");
   if(a>5.2){el.style.visibility="hidden";continue}el.style.visibility="";
   el.style.transform=`translateZ(${-r}px) rotateX(${(-d*ANG).toFixed(2)}deg) translateZ(${r}px)`;
   el.style.opacity=Math.max(0,1-a*.2).toFixed(3)}}
-function tick(){const d=goal-pos;if(Math.abs(d)<.002||RM){pos=goal;paint();raf=0;return}pos+=d*.16;paint();raf=requestAnimationFrame(tick)}
-function anim(){if(!raf)raf=requestAnimationFrame(tick)}
+function dTick(){const d=goal-pos;if(Math.abs(d)<.002||RM){pos=goal;paint();dRaf=0;return}pos+=d*.16;paint();dRaf=requestAnimationFrame(dTick)}
+function anim(){if(!dRaf)dRaf=requestAnimationFrame(dTick)}
 function build(){drum.innerHTML=L.map((p,i)=>`<button class="dl-it" type="button" role="option" data-i="${i}" aria-selected="false">${esc(p.n)}</button>`).join("");its=[...drum.children];pos=goal=0;paint();go(0)}
 function go(i){const n=L.length;sel=Math.max(0,Math.min(n-1,i));goal=sel;anim();
  its.forEach((b,k)=>{b.classList.toggle("on",k===sel);b.setAttribute("aria-selected",k===sel)});
