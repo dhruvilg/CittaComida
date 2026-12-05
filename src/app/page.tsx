@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import SmoothScroll from "@/components/motion/SmoothScroll";
 import CineNav from "@/components/cine/CineNav";
 import Intro from "@/components/cine/Intro";
@@ -10,9 +12,20 @@ import FullMenu from "@/components/cine/FullMenu";
 import Finale from "@/components/cine/Finale";
 import CocoaDust from "@/components/cine/CocoaDust";
 import Curtain from "@/components/cine/Curtain";
+import ScrubFilm, { type FilmManifest } from "@/components/cine/ScrubFilm";
 import Footer from "@/components/Footer";
 
+/** the scroll-played ganache film appears once its frames are in public/film/ganache */
+function filmManifest(): FilmManifest | null {
+  try {
+    return JSON.parse(fs.readFileSync(path.join(process.cwd(), "public/film/ganache/manifest.json"), "utf8"));
+  } catch {
+    return null;
+  }
+}
+
 export default function Home() {
+  const film = filmManifest();
   return (
     <SmoothScroll>
       <div className="bg-cream">
@@ -26,6 +39,7 @@ export default function Home() {
           <Reel />
           <BuildBox />
           <Inside />
+          {film && <ScrubFilm base="/film/ganache" film={film} />}
           <FilmStrip />
           <FullMenu />
           <Finale />
