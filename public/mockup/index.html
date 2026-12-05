@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="js">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -11,6 +11,7 @@
 <link rel="preconnect" href="https://cdn.shopify.com" crossorigin>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Sanskrit&text=%E0%A4%9A%E0%A4%BF%E0%A4%A4%E0%A5%8D%E0%A4%A4&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="https://cdn.shopify.com/s/files/1/0780/8968/3251/files/Black_Dark_Forest2_2.jpg?width=1200" fetchpriority="high">
 <style>
 /*
@@ -23,7 +24,7 @@ TYPE    Instrument Serif for the voice, Hanken Grotesk for the facts
 :root{--crimson:#8e1b1b;--crimson-d:#5f0f10;--cream:#fbf6ee;--paper:#f3eadb;--sand:#e6d7bf;--cocoa:#2a1a14;--cocoa-s:#5a463c;--gold:#c9a24e;--ease:cubic-bezier(.22,1,.36,1);--serif:"Instrument Serif",Georgia,serif;--sans:"Hanken Grotesk","Avenir Next",system-ui,sans-serif;color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:70px;-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--cream);color:var(--cocoa);font:17px/1.55 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--cream);transition:background-color .9s var(--ease);color:var(--cocoa);font:17px/1.55 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
 img{display:block;max-width:100%}
 a{color:inherit}
 button{font:inherit;color:inherit;cursor:pointer}
@@ -55,7 +56,10 @@ body.has-box .tag{opacity:0}
 /* HERO: sticky stage, flour-dust hibiscus, the cake rises through the dust */
 .hero{position:relative;height:230svh;background:var(--crimson)}
 .stage{position:sticky;top:0;height:100svh;overflow:hidden}
-#dust{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
+#dust{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+.js body{background:var(--crimson)}
+.js .hero,.js .sub,.js .tear,.js .reel,.js .mean,.js .story,.js .menu,.js .order{background:transparent}
+main>section:not(.hero),.ribbon,footer{position:relative;z-index:2}
 .mark-fallback{position:absolute;left:50%;top:41%;width:min(56vw,340px);transform:translate(-50%,-50%);color:var(--cream);opacity:.9;display:none}
 .no-gl .mark-fallback{display:block}
 .h-copy{position:absolute;inset:auto 0 0;z-index:4;padding:0 max(5vw,18px) calc(9svh + env(safe-area-inset-bottom));color:var(--cream);text-align:center;transform:translate3d(0,calc(var(--p,0)*-22svh),0);opacity:calc(1 - var(--p,0)*2.6)}
@@ -183,21 +187,33 @@ body.has-box .tag{opacity:0}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:none;min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid rgba(42,26,20,.16);background:transparent;font-size:15px;font-weight:500}
 .chip[aria-pressed=true]{background:var(--cocoa);color:var(--cream);border-color:var(--cocoa)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:clamp(14px,2vw,24px)}
-.card{background:var(--cream);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;animation:pop .5s var(--ease) both}
-@keyframes pop{from{opacity:0;transform:translateY(14px)}}
-.card .pic{aspect-ratio:1;overflow:hidden;background:var(--sand)}
-.card img{width:100%;height:100%;object-fit:cover;transition:transform .8s var(--ease)}
-@media(hover:hover){.card:hover img{transform:scale(1.05)}}
-.card .bd{padding:14px 16px 16px;display:flex;flex-direction:column;gap:4px;flex:1}
-.card h3{margin:0;font:400 26px/1.1 var(--serif)}
-.card .tl{margin:0;font-size:14px;color:var(--cocoa-s);flex:1}
-.card .tags{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 2px}
-.card .tags span{font-size:12px;padding:3px 8px;border-radius:999px;background:var(--paper);color:var(--cocoa-s)}
-.card .row2{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px}
-.card .add{background:var(--crimson);color:var(--cream)}
-.card .add.in-box{background:var(--gold);color:var(--cocoa)}
-
+.board{list-style:none;margin:0;padding:0;border-top:1.5px solid var(--cocoa)}
+.mi{border-bottom:1px solid rgba(42,26,20,.14)}
+.mi-h{all:unset;box-sizing:border-box;display:flex;align-items:baseline;gap:12px;width:100%;padding:clamp(12px,1.8svh,18px) 0;cursor:pointer}
+.mi-h:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.mi-n{font:400 clamp(28px,3.6vw,50px)/1.05 var(--serif);transition:transform .45s var(--ease),color .3s}
+.mi-d{flex:1;border-bottom:2px dotted rgba(42,26,20,.25);transform:translateY(-.3em);min-width:24px}
+.mi-p{font-weight:600;white-space:nowrap;font-size:15px}
+.mi-x{width:34px;height:34px;flex:none;border-radius:50%;border:1.5px solid rgba(42,26,20,.2);display:grid;place-items:center;font-size:18px;transition:transform .4s var(--ease),background .3s;align-self:center}
+.mi[open-row] .mi-x{transform:rotate(45deg);background:var(--cocoa);color:var(--cream)}
+@media(hover:hover){.mi-h:hover .mi-n{transform:translateX(10px);color:var(--crimson)}}
+.mi-b{display:grid;grid-template-rows:0fr;transition:grid-template-rows .55s var(--ease)}
+.mi[open-row] .mi-b{grid-template-rows:1fr}
+.mi-b>div{overflow:hidden}
+.mi-in{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:20px;padding:4px 0 22px;align-items:start}
+.mi-in img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px;background:var(--sand)}
+.mi-in p{margin:0 0 10px;color:var(--cocoa-s);max-width:60ch;font-size:16px}
+.mi-in .tl{font:italic 400 22px/1.2 var(--serif);color:var(--cocoa)}
+.mi-in .tags{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 14px}
+.mi-in .tags span{font-size:12px;padding:3px 9px;border-radius:999px;background:var(--cream);color:var(--cocoa-s)}
+.mi-in .add{background:var(--crimson);color:var(--cream)}
+.mi-in .add.in-box{background:var(--gold);color:var(--cocoa)}
+@media(max-width:600px){.mi-in{grid-template-columns:1fr}.mi-in img{aspect-ratio:4/3}.mi-x{width:30px;height:30px}}
+.peek{position:fixed;left:0;top:0;z-index:30;width:240px;aspect-ratio:4/5;border-radius:16px;overflow:hidden;pointer-events:none;opacity:0;transform:translate3d(var(--x,0),var(--y,0),0) rotate(var(--rot,0deg)) scale(.85);transition:opacity .25s,transform .5s var(--ease);box-shadow:0 30px 60px -20px rgba(42,26,20,.5)}
+.peek.on{opacity:1;transform:translate3d(var(--x,0),var(--y,0),0) rotate(var(--rot,0deg)) scale(1)}
+.peek img{width:100%;height:100%;object-fit:cover}
+@media not (hover:hover){.peek{display:none}}
+.count{font-size:13px;opacity:.6;margin-left:4px}
 /* ORDER + FOOTER */
 .order{background:var(--crimson);color:var(--cream);padding:clamp(80px,12svh,140px) 0 0;overflow:hidden}
 .steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin:34px 0 0;padding:0;list-style:none;counter-reset:s}
@@ -259,6 +275,7 @@ body.has-box .box-bar{transform:translate(-50%,0)}
 </style>
 </head>
 <body>
+<canvas id="dust" aria-hidden="true"></canvas>
 <header class="hdr" id="hdr">
   <a class="logo" href="#top" aria-label="Citta Comida, back to top"><svg viewBox="0 0 200 200" aria-hidden="true"><use href="#hib"/></svg>Citta Comida</a>
   <nav aria-label="Main">
@@ -273,9 +290,8 @@ body.has-box .box-bar{transform:translate(-50%,0)}
 
 <main id="top">
 <!-- REEL 1: flour dust becomes the hibiscus, then dusts the cake -->
-<section class="hero" data-p="hero" aria-labelledby="h1">
+<section class="hero" data-p="hero" data-bg="#8e1b1b" data-scene="hib" aria-labelledby="h1">
   <div class="stage">
-    <canvas id="dust" aria-hidden="true"></canvas>
     <svg class="mark-fallback" viewBox="0 0 200 200" aria-hidden="true"><use href="#hib"/></svg>
     <div class="frame" aria-hidden="true"><img src="https://cdn.shopify.com/s/files/1/0780/8968/3251/files/Black_Dark_Forest2_2.jpg?width=1200" srcset="https://cdn.shopify.com/s/files/1/0780/8968/3251/files/Black_Dark_Forest2_2.jpg?width=700 700w,https://cdn.shopify.com/s/files/1/0780/8968/3251/files/Black_Dark_Forest2_2.jpg?width=1200 1200w,https://cdn.shopify.com/s/files/1/0780/8968/3251/files/Black_Dark_Forest2_2.jpg?width=1800 1800w" sizes="100vw" alt="" fetchpriority="high"></div>
     <div class="h-copy">
@@ -290,7 +306,7 @@ body.has-box .box-bar{transform:translate(-50%,0)}
 <div class="ribbon" aria-label="Our promises"><div><span>No refined sugar</span><i>✦</i><span>No maida</span><i>✦</i><span>100% eggless</span><i>✦</i><span>Real couverture</span><i>✦</i><span>Whole wheat</span><i>✦</i><span>Baked fresh in Andheri</span><i>✦</i><span>Delivered across Mumbai</span><i>✦</i><span>No refined sugar</span><i>✦</i><span>No maida</span><i>✦</i><span>100% eggless</span><i>✦</i><span>Real couverture</span><i>✦</i><span>Whole wheat</span><i>✦</i><span>Baked fresh in Andheri</span><i>✦</i><span>Delivered across Mumbai</span><i>✦</i></div></div>
 
 <!-- REEL 2: the subtraction -->
-<section class="sub" id="leave-out" data-p="sub" aria-labelledby="sub-h">
+<section class="sub" id="leave-out" data-p="sub" data-bg="#fbf6ee" data-scene="amb" aria-labelledby="sub-h">
   <div class="stage">
     <div>
       <p class="kick">Reel two</p>
@@ -302,7 +318,7 @@ body.has-box .box-bar{transform:translate(-50%,0)}
 </section>
 
 <!-- REEL 3: tear it open -->
-<section class="tear" data-p="tear" aria-labelledby="tear-h">
+<section class="tear" data-p="tear" data-bg="#f3eadb" data-scene="amb" aria-labelledby="tear-h">
   <div class="stage">
     <div class="t-box">
       <img class="t-in" src="https://cdn.shopify.com/s/files/1/0780/8968/3251/files/KoreanGarlicBun2_2.jpg?width=1400" srcset="https://cdn.shopify.com/s/files/1/0780/8968/3251/files/KoreanGarlicBun2_2.jpg?width=800 800w,https://cdn.shopify.com/s/files/1/0780/8968/3251/files/KoreanGarlicBun2_2.jpg?width=1400 1400w" sizes="92vw" alt="A Korean garlic bun torn open by hand, cream cheese and garlic butter inside" loading="lazy">
@@ -318,7 +334,7 @@ body.has-box .box-bar{transform:translate(-50%,0)}
 </section>
 
 <!-- REEL 4: signature film strip -->
-<section class="reel" id="reel" aria-labelledby="reel-h">
+<section class="reel" id="reel" data-bg="#2a1a14" data-scene="amb" aria-labelledby="reel-h">
   <div class="reel-h">
     <div><p class="kick">Reel four</p><h2 class="sec-h" id="reel-h" style="margin:0">The signature bakes.</h2></div>
     <p class="d">Eight bakes people come back for. On a phone, swipe the strip. On a computer, just keep scrolling.</p>
@@ -332,12 +348,12 @@ body.has-box .box-bar{transform:translate(-50%,0)}
 </section>
 
 <!-- REEL 5: the name -->
-<section class="mean" data-p="mean" data-mode="view" aria-label="What the name means">
+<section class="mean" data-p="mean" data-mode="view" data-bg="#8e1b1b" data-scene="chitta" aria-label="What the name means">
   <div class="wrap"><p><span class="w g">Citta</span> <span class="w">is</span> <span class="w">Sanskrit</span> <span class="w">for</span> <span class="w g">mindful.</span> <span class="w g">Comida</span> <span class="w">is</span> <span class="w">Spanish</span> <span class="w">for</span> <span class="w g">food.</span> <span class="w">Everything</span> <span class="w">that</span> <span class="w">leaves</span> <span class="w">our</span> <span class="w">kitchen</span> <span class="w">is</span> <span class="w">made</span> <span class="w">with</span> <span class="w">that</span> <span class="w">intention.</span> </p></div>
 </section>
 
 <!-- REEL 6: the kitchen -->
-<section class="story" id="story" data-p="story" data-mode="view" aria-labelledby="story-h">
+<section class="story" id="story" data-p="story" data-mode="view" data-bg="#fbf6ee" data-scene="n13" aria-labelledby="story-h">
   <div class="wrap">
     <div class="stack" aria-hidden="true"><figure><img loading="lazy" decoding="async" src="https://cdn.shopify.com/s/files/1/0780/8968/3251/files/4C397CB2-4031-4CCB-A5D5-1DA952F2DA1E.jpg?width=700" alt=""></figure><figure><img loading="lazy" decoding="async" src="https://cdn.shopify.com/s/files/1/0780/8968/3251/files/KoreanGarlicBun1_1.jpg?width=700" alt=""></figure><figure><img loading="lazy" decoding="async" src="https://cdn.shopify.com/s/files/1/0780/8968/3251/files/image_7c6c3c15-c747-4e2b-922d-f962da2254ae.jpg?width=700" alt=""></figure></div>
     <div>
@@ -355,17 +371,18 @@ body.has-box .box-bar{transform:translate(-50%,0)}
 </section>
 
 <!-- the full menu -->
-<section class="menu" id="menu" aria-labelledby="menu-h">
+<section class="menu" id="menu" data-bg="#f3eadb" data-scene="n26" aria-labelledby="menu-h">
   <div class="wrap">
     <div class="menu-top">
-      <div><p class="kick">The whole counter</p><h2 class="sec-h" id="menu-h" style="margin:0">26 bakes. Zero eggs.</h2></div>
+      <div><p class="kick">The menu board</p><h2 class="sec-h" id="menu-h" style="margin:0">26 bakes. Zero eggs.</h2></div>
       <div class="chips" role="group" aria-label="Filter the menu" id="chips"></div>
     </div>
-    <div class="grid" id="grid"></div>
+    <ul class="board" id="grid"></ul>
+<div class="peek" id="peek" aria-hidden="true"><img alt=""></div>
   </div>
 </section>
 
-<section class="order" aria-labelledby="order-h">
+<section class="order" data-bg="#8e1b1b" data-scene="hib2" aria-labelledby="order-h">
   <div class="wrap">
     <p class="kick" style="color:#f0cf8a">The last reel</p>
     <h2 class="sec-h" id="order-h" style="max-width:16ch">Order with one WhatsApp message.</h2>
@@ -390,8 +407,8 @@ body.has-box .box-bar{transform:translate(-50%,0)}
 <button class="box-bar" id="boxbar" type="button" aria-label="Open your box"><span class="box-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 9h18l-1.5 11h-15z"/><path d="M3 9l3-5h12l3 5"/><path d="M9 13h6"/></svg><b id="boxn">0</b></span><span class="t" id="boxt">Your box</span><span class="go">Review &amp; send</span></button>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-h"><div class="bg" data-close></div><div class="pn"><button class="x" data-close aria-label="Close">×</button><h3 id="sheet-h">Your box</h3><div id="lines"></div><div class="acts"><a class="btn btn-red" id="send" target="_blank" rel="noopener" href="#">Send this box on WhatsApp</a><button class="btn" style="background:var(--paper)" data-close>Keep browsing</button></div><p class="note">Sizes, flavours and the delivery date get confirmed on WhatsApp. Prices shown are starting prices.</p></div></div>
 
-<script src="data.js?v=ad5788b3"></script>
-<script src="app.js?v=ad5788b3"></script>
+<script src="data.js?v=b8995403"></script>
+<script src="app.js?v=b8995403"></script>
 
 </body>
 </html>
