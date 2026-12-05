@@ -15,28 +15,27 @@ const CR={"Everything":()=>true,
  "Breads":p=>p.c==="Breads & Breakfast",
  "Cookies":p=>p.c==="Cookies",
  "Pantry":p=>p.c==="Pantry"};
-const chips=document.getElementById("chips"),ring=document.getElementById("ring"),dial=document.getElementById("dial"),plate=document.getElementById("plate"),ttxt=document.getElementById("ttxt"),tti=document.getElementById("tti");
+const chips=document.getElementById("chips"),ring=document.getElementById("ring"),items=document.getElementById("items"),dial=document.getElementById("dial"),tbl=document.getElementById("tbl"),ttph=document.getElementById("ttph"),ttxt=document.getElementById("ttxt"),tti=document.getElementById("tti");
 chips.innerHTML=Object.keys(CR).map((c,i)=>`<button class="chip" type="button" aria-pressed="${i===0}" data-c="${esc(c)}">${esc(c)}<span class="count">${P.filter(CR[c]).length}</span></button>`).join("");
-let plateTok=0,L=P.slice(),sel=0,rot=0,step=360/L.length,dragged=false;
-function geo(){const D=dial.getBoundingClientRect().width||400;const t=Math.max(40,Math.min(86,(Math.PI*D/L.length)*.72,D*.15));dial.style.setProperty("--t",t.toFixed(1)+"px");dial.style.setProperty("--R",(D/2-t/2-6).toFixed(1)+"px")}
-function drawRing(){step=360/L.length;ring.innerHTML=L.map((p,i)=>`<button class="th" type="button" data-i="${i}" style="--a:${(i*step).toFixed(3)}deg" aria-label="${esc(p.n)}"><img loading="lazy" decoding="async" src="${src(p.i,200)}" alt=""></button>`).join("");geo();go(0,true)}
+let phTok=0,L=P.slice(),sel=0,rot=0,step=360/L.length,dragged=false;
+function geo(){const D=tbl.offsetWidth||400;const t=Math.max(34,Math.min(D*.2,(Math.PI*D/L.length)*.78));tbl.style.setProperty("--t",t.toFixed(1)+"px");tbl.style.setProperty("--R",(D/2-t*.62).toFixed(1)+"px")}
+function drawRing(){step=360/L.length;items.innerHTML=L.map((p,i)=>`<button class="th" type="button" data-i="${i}" style="--a:${(i*step).toFixed(3)}deg" aria-label="${esc(p.n)}"><img loading="lazy" decoding="async" src="${src(p.i,240)}" alt=""></button>`).join("");geo();go(0,true)}
 function go(i,first){const n=L.length;sel=((i%n)+n)%n;
  let target=-sel*step;while(target-rot>180)target-=360;while(target-rot<-180)target+=360;rot=target;
- dial.style.setProperty("--rot",rot.toFixed(2));ring.querySelectorAll(".th").forEach((b,k)=>b.classList.toggle("on",k===sel));
- const p=L[sel];const im=new Image();im.alt="";const tok=++plateTok;im.src=src(p.i,700);const put=()=>{if(tok!==plateTok)return;if(!first)im.className="in";plate.appendChild(im);while(plate.children.length>2)plate.firstChild.remove()};(im.decode?im.decode():Promise.resolve()).then(put,put);
+ tbl.style.setProperty("--rot",rot.toFixed(2));items.querySelectorAll(".th").forEach((b,k)=>b.classList.toggle("on",k===sel));
+ const p=L[sel];const im=new Image();im.alt=p.n;const tok=++phTok;im.src=src(p.i,600);const put=()=>{if(tok===phTok){ttph.replaceChildren(im)}};(im.decode?im.decode():Promise.resolve()).then(put,put);
  ttxt.innerHTML=`<p class="cat">${esc(p.c)}</p><h3>${esc(p.n)}</h3><p class="tl">${esc(p.t)}</p><p>${esc(p.d)}</p><div class="tags">${p.tg.map(t=>`<span>${esc(t)}</span>`).join("")}</div><div class="row2"><span class="price">${esc(p.pr)}</span><button class="add" type="button" data-add="${esc(p.s)}">Add to box</button></div>`;
- tti.textContent=`${sel+1} / ${n}`;syncAdds();
- [1,-1].forEach(d=>{const q=L[((sel+d)%n+n)%n];new Image().src=src(q.i,700)})}
+ tti.textContent=`${sel+1} / ${n}`;syncAdds()}
 chips.addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;chips.querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed",x===b));L=P.filter(CR[b.dataset.c]);rot=0;drawRing()});
 document.querySelectorAll("[data-step]").forEach(b=>b.addEventListener("click",()=>go(sel+Number(b.dataset.step))));
-ring.addEventListener("click",e=>{const b=e.target.closest(".th");if(b&&!dragged)go(+b.dataset.i)});
+items.addEventListener("click",e=>{const b=e.target.closest(".th");if(b&&!dragged)go(+b.dataset.i)});
 dial.addEventListener("keydown",e=>{if(e.key==="ArrowRight"||e.key==="ArrowDown"){go(sel+1);e.preventDefault()}if(e.key==="ArrowLeft"||e.key==="ArrowUp"){go(sel-1);e.preventDefault()}});
 let dx0=0,r0=0,dragging=false,pid=null;
 dial.addEventListener("pointerdown",e=>{pid=e.pointerId;dx0=e.clientX;r0=rot;dragging=true;dragged=false});
-addEventListener("pointermove",e=>{if(!dragging||e.pointerId!==pid)return;const dx=e.clientX-dx0;if(!dragged&&Math.abs(dx)>8){dragged=true;dial.classList.add("drag")}if(dragged){rot=r0+dx*.45;dial.style.setProperty("--rot",rot.toFixed(2))}},{passive:true});
+addEventListener("pointermove",e=>{if(!dragging||e.pointerId!==pid)return;const dx=e.clientX-dx0;if(!dragged&&Math.abs(dx)>8){dragged=true;dial.classList.add("drag")}if(dragged){rot=r0-dx*.4;tbl.style.setProperty("--rot",rot.toFixed(2))}},{passive:true});
 const endDrag=()=>{if(!dragging)return;dragging=false;dial.classList.remove("drag");if(dragged){go(Math.round(-rot/step));setTimeout(()=>dragged=false,60)}};
 addEventListener("pointerup",endDrag);addEventListener("pointercancel",endDrag);
-new ResizeObserver(geo).observe(dial);
+new ResizeObserver(geo).observe(tbl);
 /* ---------- box ---------- */
 let box={};try{box=JSON.parse(sessionStorage.getItem("cc-box")||"{}")}catch(e){}
 const bar=document.getElementById("boxbar"),sheet=document.getElementById("sheet"),lines=document.getElementById("lines");
@@ -51,7 +50,7 @@ function save(){try{sessionStorage.setItem("cc-box",JSON.stringify(box))}catch(e
  document.getElementById("send").href=WA+encodeURIComponent(msg);
  if(n===0&&sheet.classList.contains("open"))closeSheet();
 }
-function flyFrom(btn,s){if(RM)return;const card=btn.closest(".film,.t-box,.tt,.c-copy");const im=card&&(card.querySelector("#plate img:last-child")||card.querySelector("img"))||document.querySelector(".c-body img");if(!im)return;const a=im.getBoundingClientRect(),b=bar.getBoundingClientRect();const f=document.createElement("img");f.className="fly";f.src=src(by[s].i,120);f.alt="";document.body.appendChild(f);
+function flyFrom(btn,s){if(RM)return;const card=btn.closest(".film,.t-box,.tt,.c-copy");const im=card&&(card.querySelector("#ttph img")||card.querySelector("img"))||document.querySelector(".c-body img");if(!im)return;const a=im.getBoundingClientRect(),b=bar.getBoundingClientRect();const f=document.createElement("img");f.className="fly";f.src=src(by[s].i,120);f.alt="";document.body.appendChild(f);
  const x0=a.left+a.width/2-28,y0=a.top+a.height/2-28,x1=innerWidth/2-28,y1=innerHeight-74;
  f.animate([{transform:`translate(${x0}px,${y0}px) scale(1.6)`,opacity:1},{transform:`translate(${(x0+x1)/2}px,${Math.min(y0,y1)-120}px) scale(1)`,opacity:1,offset:.55},{transform:`translate(${x1}px,${y1}px) scale(.4)`,opacity:.2}],{duration:750,easing:"cubic-bezier(.5,0,.3,1)"}).onfinish=()=>{f.remove();bar.classList.remove("bump");void bar.offsetWidth;bar.classList.add("bump")}}
 document.addEventListener("click",e=>{
@@ -120,7 +119,7 @@ function dust(){
  const hib=sample(x=>{x.translate(10,6);x.lineWidth=5;x.lineJoin="round";x.lineCap="round";document.querySelectorAll("#hib path").forEach(p=>x.stroke(new Path2D(p.getAttribute("d"))));[[164,30,4],[170,24,3.4],[158,26,3],[172,32,2.6],[166,20,2.4]].forEach(([a,b,r])=>{x.beginPath();x.arc(a,b,r,0,7);x.fill()})},220,220);
  const text=(t,font)=>sample(x=>{x.font=font;x.textAlign="center";x.textBaseline="middle";x.fillText(t,300,130)},600,260);
  const shapes={hib};
- const makeText=()=>{shapes.chitta=text("चित्त",'190px "Tiro Devanagari Sanskrit","Kohinoor Devanagari","Noto Serif Devanagari",serif');["13","2020","2023"].forEach(t=>shapes["y"+t]=text(t,'230px "Instrument Serif",Georgia,serif'));shapes.n13=shapes.y13};
+ const makeText=()=>{shapes.mind=text("mind",'italic 210px "Instrument Serif",Georgia,serif');["13","2020","2023"].forEach(t=>shapes["y"+t]=text(t,'230px "Instrument Serif",Georgia,serif'));shapes.n13=shapes.y13};
  const st=(f)=>sample(x=>{x.lineWidth=7;x.lineJoin="round";x.lineCap="round";x.strokeStyle=x.fillStyle="#000";f(x)},220,220);
  const E=(x,cx,cy,rx,ry,r)=>{x.beginPath();x.ellipse(cx,cy,rx,ry,r||0,0,7);x.stroke()};
  shapes.wheat=st(x=>{x.beginPath();x.moveTo(110,214);x.quadraticCurveTo(104,120,112,30);x.stroke();for(let k=0;k<5;k++){const y=64+k*28;E(x,93,y,9,20,-.55);E(x,129,y-6,9,20,.55)}E(x,112,34,8,18,0);x.beginPath();x.moveTo(112,16);x.lineTo(108,4);x.moveTo(98,24);x.lineTo(88,10);x.moveTo(124,24);x.lineTo(134,10);x.stroke()});
@@ -137,7 +136,7 @@ function dust(){
  const lay=sc=>{const w=asp>=1,a=asp;switch(sc){
   case "hib":return w?{al:1,parts:[["hib",0,.4,.66,.48],["wheat",-a*.6,.3,.62,.11],["whisk",a*.6,.36,.56,.1],["cupcake",-a*.8,-.38,.42,.1],["cookie",a*.8,-.34,.36,.1],["croissant",-a*.36,.78,.24,.05],["croissant",a*.34,-.85,.2,.06]]}
               :{al:1,parts:[["hib",0,.32,.5,.52],["wheat",-a*.72,.74,.28,.12],["whisk",a*.72,.76,.26,.12],["cupcake",-a*.74,.06,.2,.12],["cookie",a*.74,.04,.18,.12]]};
-  case "chitta":return {al:w?.75:.6,parts:[["chitta",w?a*.55:0,w?-.05:.6,w?.55:.3,1]]};
+  case "chitta":return w?{al:.8,parts:[["hib",a*.56,.28,.4,.45],["mind",a*.56,-.22,.24,.55]]}:{al:.65,parts:[["hib",-a*.45,.66,.2,.45],["mind",a*.22,.64,.12,.55]]};
   case "y2020":case "y2023":case "n13":return {al:.85,parts:[[sc==="n13"?"y13":sc,w?-a*.5:0,w?.02:.56,w?(sc==="n13"?.6:.4):(sc==="n13"?.34:.24),1]]};
   case "hib2":return {al:w?.6:.5,parts:[["hib",w?a*.6:0,w?.15:.5,w?1.1:.55,1]]};
   default:return {al:.42,parts:[]}}};
