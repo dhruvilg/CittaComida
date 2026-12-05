@@ -38,7 +38,7 @@ export default function CineNav() {
   return (
     <header
       className={`fixed inset-x-0 top-0 z-50 transition-[background-color,box-shadow] duration-500 ${
-        scrolled || open ? "bg-cream/90 shadow-[0_1px_0_0_var(--line)] backdrop-blur-md" : ""
+        scrolled || open ? "bg-cream shadow-[0_1px_0_0_var(--line)] lg:bg-cream/90 lg:backdrop-blur-md" : ""
       }`}
     >
       <nav className="wrap flex h-[68px] items-center justify-between gap-6" aria-label="Main">

@@ -203,17 +203,11 @@ export default function FlingPit() {
         cv.style.cursor = "grab";
         if (tap) router.push(`/bakes/${slug}`);
       };
-      // a touch that starts on a bake must not scroll the page
-      const onTouchStart = (e: TouchEvent) => {
-        const t = e.touches[0];
-        if (t && hit(at(t.clientX, t.clientY))) e.preventDefault();
-      };
       cv.addEventListener("pointerdown", onDown);
       cv.addEventListener("pointermove", onMove);
       cv.addEventListener("pointerup", onUp);
       cv.addEventListener("pointercancel", onUp);
       cv.addEventListener("pointerleave", () => setHover(null));
-      cv.addEventListener("touchstart", onTouchStart, { passive: false });
 
       // run only while on screen; drop the bakes the first time it's seen
       let raf = 0;
@@ -264,8 +258,7 @@ export default function FlingPit() {
         cv.removeEventListener("pointermove", onMove);
         cv.removeEventListener("pointerup", onUp);
         cv.removeEventListener("pointercancel", onUp);
-        cv.removeEventListener("touchstart", onTouchStart);
-        Engine.clear(engine);
+          Engine.clear(engine);
       };
     });
 
@@ -297,7 +290,7 @@ export default function FlingPit() {
         <button
           type="button"
           onClick={() => dropRef.current()}
-          className="btn absolute bottom-6 left-1/2 z-10 -translate-x-1/2 border border-cocoa/25 bg-cream/80 text-cocoa backdrop-blur hover:border-cocoa max-md:bottom-24"
+          className="btn absolute bottom-6 left-1/2 z-10 -translate-x-1/2 border border-cocoa/25 bg-cream/95 text-cocoa hover:border-cocoa lg:bg-cream/80 lg:backdrop-blur max-md:bottom-24"
         >
           Drop them again
         </button>

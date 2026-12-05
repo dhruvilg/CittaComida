@@ -336,6 +336,10 @@ html:not(.js) #signature,
 html:not(.js) #signature .rs-stage {
   height: auto;
 }
+html:not(.js) #signature .rs-sticky {
+  position: relative;
+  height: auto;
+}
 html:not(.js) #signature .rs {
   position: relative;
   height: 90svh;
@@ -349,10 +353,14 @@ html:not(.js) #signature .rs-top {
 html:not(.js) #inside {
   height: auto;
 }
+html:not(.js) #inside .in-sticky {
+  position: relative;
+  height: auto;
+}
 html:not(.js) #inside .in-bg {
   display: none;
 }
-html:not(.js) #inside > div {
+html:not(.js) #inside .in-sticky > div {
   padding-block: 6rem;
 }
 html:not(.js) #inside .in-scene {
@@ -371,4 +379,12 @@ html:not(.js) #play > div > div:first-child {
 html:not(.js) #play canvas,
 html:not(.js) #play button {
   display: none;
+}
+
+/* phones: no frosted glass over moving pictures (it is redrawn every frame) */
+@media (max-width: 1023px) {
+  .btn-glass {
+    backdrop-filter: none;
+    background: rgba(42, 26, 20, 0.35);
+  }
 }

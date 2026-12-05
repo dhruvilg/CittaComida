@@ -10,7 +10,7 @@ const pad = (i: number) => String(i + 1).padStart(4, "0");
 
 /**
  * A short film played by the scroll: molten ganache folds over itself as you scroll down and runs back
- * as you scroll up. The section locks to the screen for two and a half screens; the film's frames are
+ * as you scroll up. The section holds still (sticky) for two and a half screens of scrolling; the film's frames are
  * painted on a canvas (smooth on phones, unlike seeking a video), and three lines rise one after the
  * other. Frames load lightly first and fill in. Without scripts, or with reduced motion, it is the
  * first frame with all three lines.
@@ -36,7 +36,7 @@ export default function ScrubFilm({ base, film }: { base: string; film: FilmMani
     let alive = true;
 
     const fit = () => {
-      const dpr = Math.min(window.devicePixelRatio, 2);
+      const dpr = Math.min(window.devicePixelRatio, size === "sm" ? 1.5 : 2);
       canvas.width = Math.round(canvas.clientWidth * dpr);
       canvas.height = Math.round(canvas.clientHeight * dpr);
       shown = -1;
@@ -44,14 +44,22 @@ export default function ScrubFilm({ base, film }: { base: string; film: FilmMani
     const paint = (i: number) => {
       let k = i;
       for (let d = 0; d < n; d++) {
-        if (frames[i - d]) { k = i - d; break; }
-        if (frames[i + d]) { k = i + d; break; }
+        if (frames[i - d]) {
+          k = i - d;
+          break;
+        }
+        if (frames[i + d]) {
+          k = i + d;
+          break;
+        }
       }
       const im = frames[k];
       if (!im || k === shown) return;
-      const W = canvas.width, H = canvas.height;
+      const W = canvas.width,
+        H = canvas.height;
       const s = Math.max(W / im.naturalWidth, H / im.naturalHeight);
-      const w = im.naturalWidth * s, h = im.naturalHeight * s;
+      const w = im.naturalWidth * s,
+        h = im.naturalHeight * s;
       ctx.drawImage(im, (W - w) / 2, (H - h) / 2, w, h);
       shown = k;
     };
@@ -116,9 +124,7 @@ export default function ScrubFilm({ base, film }: { base: string; film: FilmMani
           scrollTrigger: {
             trigger: root.current,
             start: "top top",
-            end: () => "+=" + window.innerHeight * 2.5,
-            pin: true,
-            anticipatePin: 1,
+            end: "bottom bottom",
             scrub: true,
             invalidateOnRefresh: true,
             onUpdate: (self) => {
@@ -141,36 +147,36 @@ export default function ScrubFilm({ base, film }: { base: string; film: FilmMani
   );
 
   return (
-    <section
-      ref={root}
-      id="couverture"
-      aria-labelledby="sf-title"
-      className="relative h-[100svh] min-h-[560px] overflow-hidden bg-cocoa text-cream supports-[height:100lvh]:h-[100lvh] motion-reduce:h-auto motion-reduce:min-h-[80svh]"
-    >
-      {/* first frame, always there underneath */}
-      <img
-        src={`${base}/poster.jpg`}
-        alt=""
-        aria-hidden="true"
-        className="absolute inset-0 h-full w-full object-cover"
-        width={film.width}
-        height={film.height}
-        loading="lazy"
-      />
-      <canvas ref={cv} aria-hidden="true" className="sf-canvas invisible absolute inset-0 h-full w-full" />
-      <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(to_top,rgba(42,26,20,0.85),rgba(42,26,20,0.25)_55%,rgba(42,26,20,0.1))] md:bg-[linear-gradient(to_right,rgba(42,26,20,0.85),rgba(42,26,20,0.35)_55%,transparent)]" />
+    <section ref={root} id="couverture" aria-labelledby="sf-title" className="relative h-[350lvh] bg-cocoa text-cream motion-reduce:h-auto">
+      <div className="sticky top-0 h-[100svh] min-h-[560px] overflow-hidden supports-[height:100lvh]:h-[100lvh] motion-reduce:relative motion-reduce:h-auto motion-reduce:min-h-[80svh]">
+        {/* first frame, always there underneath */}
+        <img
+          src={`${base}/poster.jpg`}
+          alt=""
+          aria-hidden="true"
+          className="absolute inset-0 h-full w-full object-cover"
+          width={film.width}
+          height={film.height}
+          loading="lazy"
+        />
+        <canvas ref={cv} aria-hidden="true" className="sf-canvas invisible absolute inset-0 h-full w-full" />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-[linear-gradient(to_top,rgba(42,26,20,0.85),rgba(42,26,20,0.25)_55%,rgba(42,26,20,0.1))] md:bg-[linear-gradient(to_right,rgba(42,26,20,0.85),rgba(42,26,20,0.35)_55%,transparent)]"
+        />
 
-      <div className="wrap relative flex h-full flex-col justify-end pb-[calc(100lvh-100svh+5rem)] md:justify-center md:pb-0 motion-reduce:py-24">
-        <h2 id="sf-title" className="text-[14px] font-semibold uppercase tracking-[0.24em] text-gold">
-          What goes in instead
-        </h2>
-        <p className="font-display mt-4 text-[clamp(2.6rem,6.4vw,6rem)] leading-[0.98]">
-          {LINES.map((l, i) => (
-            <span key={l} className="block overflow-hidden pb-[0.08em]">
-              <span className={`sf-line block ${i === 1 ? "font-display-italic text-[#f2c9a8]" : ""}`}>{l}</span>
-            </span>
-          ))}
-        </p>
+        <div className="wrap relative flex h-full flex-col justify-end pb-[calc(100lvh-100svh+5rem)] md:justify-center md:pb-0 motion-reduce:py-24">
+          <h2 id="sf-title" className="text-[14px] font-semibold uppercase tracking-[0.24em] text-gold">
+            What goes in instead
+          </h2>
+          <p className="font-display mt-4 text-[clamp(2.6rem,6.4vw,6rem)] leading-[0.98]">
+            {LINES.map((l, i) => (
+              <span key={l} className="block overflow-hidden pb-[0.08em]">
+                <span className={`sf-line block ${i === 1 ? "font-display-italic text-[#f2c9a8]" : ""}`}>{l}</span>
+              </span>
+            ))}
+          </p>
+        </div>
       </div>
     </section>
   );

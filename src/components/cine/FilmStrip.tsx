@@ -26,7 +26,7 @@ function Strip({ items, cls }: { items: { src: string; name: string }[]; cls: st
               <span key={k} className="h-2 w-3 rounded-[2px] bg-cream/20" />
             ))}
           </div>
-          <img src={sized(f.src, 500)} alt="" loading="lazy" className="h-[clamp(150px,26vh,260px)] w-auto rounded-[3px] object-cover sepia-[.15]" style={{ aspectRatio: "4 / 5" }} />
+          <img src={sized(f.src, 500)} alt="" loading="lazy" className="h-[clamp(150px,26vh,260px)] w-auto rounded-[3px] object-cover lg:sepia-[.15]" style={{ aspectRatio: "4 / 5" }} />
           <div className="absolute -bottom-4 inset-x-0 flex justify-around">
             {Array.from({ length: 6 }).map((_, k) => (
               <span key={k} className="h-2 w-3 rounded-[2px] bg-cream/20" />
