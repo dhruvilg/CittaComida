@@ -22,32 +22,40 @@ chips.innerHTML=Object.keys(CR).map((c,i)=>`<button class="chip" type="button" a
 let phTok=0,L=P.slice(),sel=0,pos=0,goal=0,dRaf=0,dragged=false,its=[];
 const ANG=17;
 function R(){return Math.max(90,dial.clientHeight*.42)}
-function paint(){const r=R();dial.style.setProperty("--R",r+"px");
- for(let k=0;k<its.length;k++){const d=k-pos,a=Math.abs(d);const el=its[k];
+const dlth=document.getElementById("dlth"),dlhint=document.getElementById("dlhint");
+const md=(a,n)=>((a%n)+n)%n;
+let wrap=true;
+function paint(){const r=R(),n=its.length;dial.style.setProperty("--R",r+"px");
+ for(let k=0;k<n;k++){let d=k-pos;if(wrap)d=md(d+n/2,n)-n/2;const a=Math.abs(d);const el=its[k];
   if(a>5.2){el.style.visibility="hidden";continue}el.style.visibility="";
   el.style.transform=`translateZ(${-r}px) rotateX(${(-d*ANG).toFixed(2)}deg) translateZ(${r}px)`;
-  el.style.opacity=Math.max(0,1-a*.2).toFixed(3)}}
+  el.style.opacity=Math.max(0,1-a*.2).toFixed(3)}
+ if(n){const f=wrap?md(pos,n)/Math.max(1,n-1):pos/Math.max(1,n-1);dlth.style.setProperty("--th",Math.max(8,100/n)+"%");dlth.style.setProperty("--tp",Math.max(0,Math.min(1,f)).toFixed(3))}}
 function dTick(){const d=goal-pos;if(Math.abs(d)<.002||RM){pos=goal;paint();dRaf=0;return}pos+=d*.16;paint();dRaf=requestAnimationFrame(dTick)}
 function anim(){if(!dRaf)dRaf=requestAnimationFrame(dTick)}
-function build(){drum.innerHTML=L.map((p,i)=>`<button class="dl-it" type="button" role="option" data-i="${i}" aria-selected="false">${esc(p.n)}</button>`).join("");its=[...drum.children];pos=goal=0;paint();go(0)}
-function go(i){const n=L.length;sel=Math.max(0,Math.min(n-1,i));goal=sel;anim();
+function build(){wrap=L.length>=6;drum.innerHTML=L.map((p,i)=>`<button class="dl-it" type="button" role="option" data-i="${i}" aria-selected="false">${esc(p.n)}</button>`).join("");its=[...drum.children];pos=goal=0;paint();go(0)}
+function go(t){const n=L.length;if(!wrap)t=Math.max(0,Math.min(n-1,t));sel=md(t,n);goal=t;anim();
  its.forEach((b,k)=>{b.classList.toggle("on",k===sel);b.setAttribute("aria-selected",k===sel)});
  const p=L[sel];const im=new Image();im.alt=p.n;im.className="rv";const tok=++phTok;im.src=src(p.i,700);
  const put=()=>{if(tok!==phTok)return;const old=[...ttph.children];ttph.appendChild(im);setTimeout(()=>{if(tok===phTok)old.forEach(o=>o.remove())},950)};
  (im.decode?im.decode():Promise.resolve()).then(put,put);
  ttxt.innerHTML=`<p class="cat">${esc(p.c)}</p><h3>${esc(p.n)}</h3><p class="tl">${esc(p.t)}</p><p class="d">${esc(p.d)}</p><div class="tags">${p.tg.map(t=>`<span>${esc(t)}</span>`).join("")}</div><div class="row2"><span class="price">${esc(p.pr)}</span><button class="add" type="button" data-add="${esc(p.s)}">Add to box</button></div>`;
- const t=`${String(sel+1).padStart(2,"0")} / ${String(n).padStart(2,"0")}`;tti.textContent=t;tcap.textContent=t;syncAdds()}
+ const tx=`${String(sel+1).padStart(2,"0")} / ${String(n).padStart(2,"0")}`;tti.textContent=tx;tcap.textContent=tx;syncAdds()}
+const cur=()=>Math.round(goal);
+let used=false;const usedIt=()=>{if(used)return;used=true;dlhint.classList.add("gone")};
+if(matchMedia("(hover:none)").matches)dlhint.querySelector(".dl-ht").textContent="Swipe to browse";
 chips.addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;chips.querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed",x===b));L=P.filter(CR[b.dataset.c]);build()});
-document.querySelectorAll("[data-step]").forEach(b=>b.addEventListener("click",()=>go(sel+Number(b.dataset.step))));
-drum.addEventListener("click",e=>{const b=e.target.closest(".dl-it");if(b&&!dragged)go(+b.dataset.i)});
-dial.addEventListener("keydown",e=>{if(e.key==="ArrowDown"||e.key==="ArrowRight"){go(sel+1);e.preventDefault()}if(e.key==="ArrowUp"||e.key==="ArrowLeft"){go(sel-1);e.preventDefault()}});
+document.querySelectorAll("[data-step]").forEach(b=>b.addEventListener("click",()=>{usedIt();go(cur()+Number(b.dataset.step))}));
+drum.addEventListener("click",e=>{const b=e.target.closest(".dl-it");if(!b||dragged)return;usedIt();const n=L.length,k=+b.dataset.i;let d=k-goal;if(wrap)d=md(d+n/2,n)-n/2;go(Math.round(goal+d))});
+dial.addEventListener("keydown",e=>{if(e.key==="ArrowDown"||e.key==="ArrowRight"){usedIt();go(cur()+1);e.preventDefault()}if(e.key==="ArrowUp"||e.key==="ArrowLeft"){usedIt();go(cur()-1);e.preventDefault()}});
 let wAcc=0,wT=0;
-dial.addEventListener("wheel",e=>{const dir=Math.sign(e.deltaY);if((dir>0&&sel>=L.length-1)||(dir<0&&sel<=0))return;e.preventDefault();wAcc+=e.deltaY;const now=performance.now();if(Math.abs(wAcc)>40&&now-wT>110){go(sel+Math.sign(wAcc));wAcc=0;wT=now}},{passive:false});
+dial.addEventListener("wheel",e=>{const dir=Math.sign(e.deltaY);if((dir>0&&sel>=L.length-1)||(dir<0&&sel<=0))return;e.preventDefault();usedIt();wAcc+=e.deltaY;const now=performance.now();if(Math.abs(wAcc)>40&&now-wT>110){go(cur()+Math.sign(wAcc));wAcc=0;wT=now}},{passive:false});
 let y0=0,p0=0,dragging=false,pid=null;
 dial.addEventListener("pointerdown",e=>{pid=e.pointerId;y0=e.clientY;p0=pos;dragging=true;dragged=false});
-addEventListener("pointermove",e=>{if(!dragging||e.pointerId!==pid)return;const dy=e.clientY-y0;if(!dragged&&Math.abs(dy)>6){dragged=true;dial.classList.add("drag")}if(dragged){const step=R()*ANG*Math.PI/180;pos=goal=Math.max(-.4,Math.min(L.length-.6,p0-dy/step));paint()}},{passive:true});
+addEventListener("pointermove",e=>{if(!dragging||e.pointerId!==pid)return;const dy=e.clientY-y0;if(!dragged&&Math.abs(dy)>6){dragged=true;usedIt();dial.classList.add("drag")}if(dragged){const step=R()*ANG*Math.PI/180;let v=p0-dy/step;if(!wrap)v=Math.max(-.4,Math.min(L.length-.6,v));pos=goal=v;paint()}},{passive:true});
 const endDrag=()=>{if(!dragging)return;dragging=false;dial.classList.remove("drag");if(dragged){go(Math.round(pos));setTimeout(()=>dragged=false,60)}};
 addEventListener("pointerup",endDrag);addEventListener("pointercancel",endDrag);
+if(!RM&&"IntersectionObserver" in window){const io=new IntersectionObserver(es=>{if(!es.some(x=>x.isIntersecting))return;io.disconnect();setTimeout(()=>{if(used)return;goal=pos+.55;anim();setTimeout(()=>{goal=Math.round(pos-.55);anim();setTimeout(()=>{if(used)return;goal=pos+.55;anim();setTimeout(()=>{goal=cur();anim()},420)},900)},420)},500)},{threshold:.6});io.observe(dial)}
 new ResizeObserver(()=>paint()).observe(dial);
 
 /* ---------- box ---------- */
