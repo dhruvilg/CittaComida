@@ -81,7 +81,7 @@ build();save();
 
 /* ---------- scroll engine: one rAF, CSS variables only ---------- */
 const secs=[...document.querySelectorAll("[data-p]")];
-const chps=[...document.querySelectorAll(".chp")],dots=[...document.querySelectorAll(".dots span")],stbig=document.getElementById("stbig");let curCh=0,curSc="";
+const chps=[...document.querySelectorAll(".chp")],rails=[...document.querySelectorAll(".st-rail li")],stph=[...document.querySelectorAll(".st-ph .sp")],subTicks=[...document.querySelectorAll(".sub-ticks span")],stbig=document.getElementById("stbig");let curCh=0,curSc="";
 const scenes=[...document.querySelectorAll("[data-scene],[data-scenes]")];let curEl=null;
 const hdr=document.getElementById("hdr");
 const subRows=[...document.querySelectorAll(".row")],subPics=[...document.querySelectorAll(".sub-pics img")],subcap=document.getElementById("subcap");
@@ -97,8 +97,8 @@ function tick(){ticking=false;
   let p=s.dataset.mode==="view"?cl((vh-r.top)/(vh+r.height)):cl(-r.top/Math.max(1,r.height-vh));
   s.style.setProperty("--p",p.toFixed(4));const k=s.dataset.p;
   if(k==="hero"){heroP=p;s.style.setProperty("--c",cl((p-.08)/.34).toFixed(4));s.style.setProperty("--w",cl((p-.48)/.3).toFixed(4));s.style.setProperty("--r",(p*200).toFixed(2))}
-  else if(k==="story"){const n=chps.length,idx=Math.min(n-1,Math.floor(p*n));if(idx!==curCh){curCh=idx;chps.forEach((c,i)=>c.classList.toggle("on",i===idx));dots.forEach((d,i)=>d.classList.toggle("on",i===idx));stbig.textContent=chps[idx].dataset.n}}
-  else if(k==="sub"){const n=subRows.length;subRows.forEach((row,i)=>row.style.setProperty("--q",cl(p*n*1.08-i).toFixed(3)));const idx=Math.min(n-1,Math.floor(cl(p*n*1.08-.15,0,n-.01)));if(idx!==curSub){curSub=idx;subPics.forEach((im,i)=>im.classList.toggle("on",i===idx));subcap.textContent=subPics[idx].dataset.cap}}
+  else if(k==="story"){const n=chps.length,f=p*n,idx=Math.min(n-1,Math.floor(f));rails.forEach((r,i)=>{r.style.setProperty("--f",cl(f-i).toFixed(3));r.classList.toggle("on",i===idx);r.classList.toggle("done",i<idx)});if(stph[idx])stph[idx].style.setProperty("--cp",cl(f-idx).toFixed(3));if(idx!==curCh){curCh=idx;chps.forEach((c,i)=>c.classList.toggle("on",i===idx));stph.forEach((c,i)=>c.classList.toggle("on",i===idx));stbig.textContent=chps[idx].dataset.n}}
+  else if(k==="sub"){const n=subRows.length,f=p*n,idx=Math.min(n-1,Math.floor(f));subRows.forEach((row,i)=>row.style.setProperty("--q",cl((f-i)*1.3).toFixed(3)));subTicks.forEach((t,i)=>t.style.setProperty("--f",cl(f-i).toFixed(3)));if(subPics[idx])subPics[idx].style.setProperty("--lq",cl(f-idx).toFixed(3));if(idx!==curSub){curSub=idx;subRows.forEach((r,i)=>r.classList.toggle("on",i===idx));subPics.forEach((im,i)=>im.classList.toggle("on",i===idx));subcap.textContent=subPics[idx].dataset.cap}}
   else if(k==="tear"){tbox.style.setProperty("--q",p.toFixed(4));tbox.style.setProperty("--s",cl((p-.12)/.55).toFixed(4))}
  }
  hdr.classList.toggle("solid",scrollY>vh*1.9);
@@ -151,7 +151,7 @@ function dust(){
   case "hib":return w?{al:1,parts:[["hib",0,.4,.66,.48],["wheat",-a*.6,.3,.62,.11],["whisk",a*.6,.36,.56,.1],["cupcake",-a*.8,-.38,.42,.1],["cookie",a*.8,-.34,.36,.1],["croissant",-a*.36,.78,.24,.05],["croissant",a*.34,-.85,.2,.06]]}
               :{al:1,parts:[["hib",0,.32,.5,.52],["wheat",-a*.72,.74,.28,.12],["whisk",a*.72,.76,.26,.12],["cupcake",-a*.74,.06,.2,.12],["cookie",a*.74,.04,.18,.12]]};
   case "chitta":return w?{al:.8,parts:[["hib",a*.56,.28,.4,.45],["mind",a*.56,-.22,.24,.55]]}:{al:.65,parts:[["hib",-a*.45,.66,.2,.45],["mind",a*.22,.64,.12,.55]]};
-  case "y2020":case "y2023":case "n13":return {al:.85,parts:[[sc==="n13"?"y13":sc,w?-a*.5:0,w?.02:.56,w?(sc==="n13"?.6:.4):(sc==="n13"?.34:.24),1]]};
+  case "y2020":case "y2023":case "n13":return w?{al:.85,parts:[[sc==="n13"?"y13":sc,-a*.5,.24,sc==="n13"?.48:.32,1]]}:{al:.42,parts:[]};
   case "hib2":return {al:w?.6:.5,parts:[["hib",w?a*.6:0,w?.15:.5,w?1.1:.55,1]]};
   default:return {al:.42,parts:[]}}};
  const target=sc=>{const T=new Float32Array(N*3);const L=lay(sc);
