@@ -430,8 +430,8 @@ main>section:not(.hero),.ribbon,footer{position:relative;z-index:2}
 .bub{max-width:82%;padding:8px 11px 5px;border-radius:14px;font-size:14.5px;line-height:1.38;box-shadow:0 1px 1px rgba(0,0,0,.08);opacity:0;transform:translateY(10px) scale(.96);transition:opacity .4s,transform .5s var(--ease)}
 .bub.show{opacity:1;transform:none}
 .bub small{display:block;text-align:right;font-size:10.5px;color:var(--cocoa-s);opacity:.7;margin-top:2px}
-.bub.out{align-self:flex-end;background:#f5dcc4;border-bottom-right-radius:4px}
-.bub.in{align-self:flex-start;background:#fff;border-bottom-left-radius:4px}
+.bub.me{align-self:flex-end;background:#f5dcc4;border-bottom-right-radius:4px}
+.bub.them{align-self:flex-start;background:#fff;border-bottom-left-radius:4px}
 #b1t::after{content:"";display:inline-block;width:2px;height:1em;background:var(--crimson);vertical-align:-2px;margin-left:1px;animation:blink 1s steps(1) infinite}
 #b1.done #b1t::after{display:none}
 @keyframes blink{50%{opacity:0}}
@@ -680,10 +680,10 @@ body.has-box .box-bar{transform:translate(-50%,0)}
       <div class="ph-top"><span class="ph-av"><svg viewBox="0 0 200 200"><use href="#hib"/></svg></span><div><b>Citta Comida</b><small id="phst">online</small></div></div>
       <div class="ph-body" id="phbody">
         <div class="ph-day">Today</div>
-        <div class="bub out" id="b1"><span id="b1t"></span><small>10:42</small></div>
-        <div class="bub in" id="b2"><span>Lovely choice! Which date should we bake it for, and where should it go?</span><small>10:43</small></div>
-        <div class="bub out" id="b3"><span>Saturday, Andheri West please.</span><small>10:44</small></div>
-        <div class="bub in" id="b4"><span>Done. We'll send the UPI details and confirm within the hour.</span><small>10:44</small></div>
+        <div class="bub me" id="b1"><span id="b1t"></span><small>10:42</small></div>
+        <div class="bub them" id="b2"><span>Lovely choice! Which date should we bake it for, and where should it go?</span><small>10:43</small></div>
+        <div class="bub me" id="b3"><span>Saturday, Andheri West please.</span><small>10:44</small></div>
+        <div class="bub them" id="b4"><span>Done. We'll send the UPI details and confirm within the hour.</span><small>10:44</small></div>
         <div class="ph-typing" id="phty"><i></i><i></i><i></i></div>
       </div>
       <div class="ph-in"><span>Message</span><a href="https://wa.me/919004439235?text=Hi%20Citta%20Comida!%20I'd%20like%20to%20place%20an%20order." target="_blank" rel="noopener" aria-label="Open WhatsApp"><svg viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-2-6-8-2z"/></svg></a></div>
