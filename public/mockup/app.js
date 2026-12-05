@@ -5,6 +5,7 @@ const set=f=>[400,700,1000].map(w=>src(f,w)+" "+w+"w").join(",");
 const by=Object.fromEntries(P.map(p=>[p.s,p]));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+
 const WA="https://wa.me/919004439235?text=";
 
 /* ---------- menu ---------- */
@@ -15,27 +16,40 @@ const CR={"Everything":()=>true,
  "Breads":p=>p.c==="Breads & Breakfast",
  "Cookies":p=>p.c==="Cookies",
  "Pantry":p=>p.c==="Pantry"};
-const chips=document.getElementById("chips"),ring=document.getElementById("ring"),items=document.getElementById("items"),dial=document.getElementById("dial"),tbl=document.getElementById("tbl"),ttph=document.getElementById("ttph"),ttxt=document.getElementById("ttxt"),tti=document.getElementById("tti");
+const chips=document.getElementById("chips"),dial=document.getElementById("dial"),drum=document.getElementById("drum"),ttph=document.getElementById("ttph"),ttxt=document.getElementById("ttxt"),tti=document.getElementById("tti"),tcap=document.getElementById("tcap");
 chips.innerHTML=Object.keys(CR).map((c,i)=>`<button class="chip" type="button" aria-pressed="${i===0}" data-c="${esc(c)}">${esc(c)}<span class="count">${P.filter(CR[c]).length}</span></button>`).join("");
-let phTok=0,L=P.slice(),sel=0,rot=0,step=360/L.length,dragged=false;
-function geo(){const D=tbl.offsetWidth||400;const t=Math.max(34,Math.min(D*.2,(Math.PI*D/L.length)*.78));tbl.style.setProperty("--t",t.toFixed(1)+"px");tbl.style.setProperty("--R",(D/2-t*.62).toFixed(1)+"px")}
-function drawRing(){step=360/L.length;items.innerHTML=L.map((p,i)=>`<button class="th" type="button" data-i="${i}" style="--a:${(i*step).toFixed(3)}deg" aria-label="${esc(p.n)}"><img loading="lazy" decoding="async" src="${src(p.i,240)}" alt=""></button>`).join("");geo();go(0,true)}
-function go(i,first){const n=L.length;sel=((i%n)+n)%n;
- let target=-sel*step;while(target-rot>180)target-=360;while(target-rot<-180)target+=360;rot=target;
- tbl.style.setProperty("--rot",rot.toFixed(2));items.querySelectorAll(".th").forEach((b,k)=>b.classList.toggle("on",k===sel));
- const p=L[sel];const im=new Image();im.alt=p.n;const tok=++phTok;im.src=src(p.i,600);const put=()=>{if(tok===phTok){ttph.replaceChildren(im)}};(im.decode?im.decode():Promise.resolve()).then(put,put);
- ttxt.innerHTML=`<p class="cat">${esc(p.c)}</p><h3>${esc(p.n)}</h3><p class="tl">${esc(p.t)}</p><p>${esc(p.d)}</p><div class="tags">${p.tg.map(t=>`<span>${esc(t)}</span>`).join("")}</div><div class="row2"><span class="price">${esc(p.pr)}</span><button class="add" type="button" data-add="${esc(p.s)}">Add to box</button></div>`;
- tti.textContent=`${sel+1} / ${n}`;syncAdds()}
-chips.addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;chips.querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed",x===b));L=P.filter(CR[b.dataset.c]);rot=0;drawRing()});
+
+let phTok=0,L=P.slice(),sel=0,pos=0,goal=0,raf=0,dragged=false,its=[];
+const ANG=17;
+function R(){return Math.max(90,dial.clientHeight*.42)}
+function paint(){const r=R();dial.style.setProperty("--R",r+"px");
+ for(let k=0;k<its.length;k++){const d=k-pos,a=Math.abs(d);const el=its[k];
+  if(a>5.2){el.style.visibility="hidden";continue}el.style.visibility="";
+  el.style.transform=`translateZ(${-r}px) rotateX(${(-d*ANG).toFixed(2)}deg) translateZ(${r}px)`;
+  el.style.opacity=Math.max(0,1-a*.2).toFixed(3)}}
+function tick(){const d=goal-pos;if(Math.abs(d)<.002||RM){pos=goal;paint();raf=0;return}pos+=d*.16;paint();raf=requestAnimationFrame(tick)}
+function anim(){if(!raf)raf=requestAnimationFrame(tick)}
+function build(){drum.innerHTML=L.map((p,i)=>`<button class="dl-it" type="button" role="option" data-i="${i}" aria-selected="false">${esc(p.n)}</button>`).join("");its=[...drum.children];pos=goal=0;paint();go(0)}
+function go(i){const n=L.length;sel=Math.max(0,Math.min(n-1,i));goal=sel;anim();
+ its.forEach((b,k)=>{b.classList.toggle("on",k===sel);b.setAttribute("aria-selected",k===sel)});
+ const p=L[sel];const im=new Image();im.alt=p.n;im.className="in";const tok=++phTok;im.src=src(p.i,700);
+ const put=()=>{if(tok!==phTok)return;const old=[...ttph.children];ttph.appendChild(im);setTimeout(()=>{if(tok===phTok)old.forEach(o=>o.remove())},950)};
+ (im.decode?im.decode():Promise.resolve()).then(put,put);
+ ttxt.innerHTML=`<p class="cat">${esc(p.c)}</p><h3>${esc(p.n)}</h3><p class="tl">${esc(p.t)}</p><p class="d">${esc(p.d)}</p><div class="tags">${p.tg.map(t=>`<span>${esc(t)}</span>`).join("")}</div><div class="row2"><span class="price">${esc(p.pr)}</span><button class="add" type="button" data-add="${esc(p.s)}">Add to box</button></div>`;
+ const t=`${String(sel+1).padStart(2,"0")} / ${String(n).padStart(2,"0")}`;tti.textContent=t;tcap.textContent=t;syncAdds()}
+chips.addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;chips.querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed",x===b));L=P.filter(CR[b.dataset.c]);build()});
 document.querySelectorAll("[data-step]").forEach(b=>b.addEventListener("click",()=>go(sel+Number(b.dataset.step))));
-items.addEventListener("click",e=>{const b=e.target.closest(".th");if(b&&!dragged)go(+b.dataset.i)});
-dial.addEventListener("keydown",e=>{if(e.key==="ArrowRight"||e.key==="ArrowDown"){go(sel+1);e.preventDefault()}if(e.key==="ArrowLeft"||e.key==="ArrowUp"){go(sel-1);e.preventDefault()}});
-let dx0=0,r0=0,dragging=false,pid=null;
-dial.addEventListener("pointerdown",e=>{pid=e.pointerId;dx0=e.clientX;r0=rot;dragging=true;dragged=false});
-addEventListener("pointermove",e=>{if(!dragging||e.pointerId!==pid)return;const dx=e.clientX-dx0;if(!dragged&&Math.abs(dx)>8){dragged=true;dial.classList.add("drag")}if(dragged){rot=r0-dx*.4;tbl.style.setProperty("--rot",rot.toFixed(2))}},{passive:true});
-const endDrag=()=>{if(!dragging)return;dragging=false;dial.classList.remove("drag");if(dragged){go(Math.round(-rot/step));setTimeout(()=>dragged=false,60)}};
+drum.addEventListener("click",e=>{const b=e.target.closest(".dl-it");if(b&&!dragged)go(+b.dataset.i)});
+dial.addEventListener("keydown",e=>{if(e.key==="ArrowDown"||e.key==="ArrowRight"){go(sel+1);e.preventDefault()}if(e.key==="ArrowUp"||e.key==="ArrowLeft"){go(sel-1);e.preventDefault()}});
+let wAcc=0,wT=0;
+dial.addEventListener("wheel",e=>{const dir=Math.sign(e.deltaY);if((dir>0&&sel>=L.length-1)||(dir<0&&sel<=0))return;e.preventDefault();wAcc+=e.deltaY;const now=performance.now();if(Math.abs(wAcc)>40&&now-wT>110){go(sel+Math.sign(wAcc));wAcc=0;wT=now}},{passive:false});
+let y0=0,p0=0,dragging=false,pid=null;
+dial.addEventListener("pointerdown",e=>{pid=e.pointerId;y0=e.clientY;p0=pos;dragging=true;dragged=false});
+addEventListener("pointermove",e=>{if(!dragging||e.pointerId!==pid)return;const dy=e.clientY-y0;if(!dragged&&Math.abs(dy)>6){dragged=true;dial.classList.add("drag")}if(dragged){const step=R()*ANG*Math.PI/180;pos=goal=Math.max(-.4,Math.min(L.length-.6,p0-dy/step));paint()}},{passive:true});
+const endDrag=()=>{if(!dragging)return;dragging=false;dial.classList.remove("drag");if(dragged){go(Math.round(pos));setTimeout(()=>dragged=false,60)}};
 addEventListener("pointerup",endDrag);addEventListener("pointercancel",endDrag);
-new ResizeObserver(geo).observe(tbl);
+new ResizeObserver(()=>paint()).observe(dial);
+
 /* ---------- box ---------- */
 let box={};try{box=JSON.parse(sessionStorage.getItem("cc-box")||"{}")}catch(e){}
 const bar=document.getElementById("boxbar"),sheet=document.getElementById("sheet"),lines=document.getElementById("lines");
@@ -50,7 +64,7 @@ function save(){try{sessionStorage.setItem("cc-box",JSON.stringify(box))}catch(e
  document.getElementById("send").href=WA+encodeURIComponent(msg);
  if(n===0&&sheet.classList.contains("open"))closeSheet();
 }
-function flyFrom(btn,s){if(RM)return;const card=btn.closest(".film,.t-box,.tt,.c-copy");const im=card&&(card.querySelector("#ttph img")||card.querySelector("img"))||document.querySelector(".c-body img");if(!im)return;const a=im.getBoundingClientRect(),b=bar.getBoundingClientRect();const f=document.createElement("img");f.className="fly";f.src=src(by[s].i,120);f.alt="";document.body.appendChild(f);
+function flyFrom(btn,s){if(RM)return;const card=btn.closest(".film,.t-box,.tt,.c-copy");const im=card&&(card.querySelector("#ttph img:last-child")||card.querySelector("img"))||document.querySelector(".c-body img");if(!im)return;const a=im.getBoundingClientRect(),b=bar.getBoundingClientRect();const f=document.createElement("img");f.className="fly";f.src=src(by[s].i,120);f.alt="";document.body.appendChild(f);
  const x0=a.left+a.width/2-28,y0=a.top+a.height/2-28,x1=innerWidth/2-28,y1=innerHeight-74;
  f.animate([{transform:`translate(${x0}px,${y0}px) scale(1.6)`,opacity:1},{transform:`translate(${(x0+x1)/2}px,${Math.min(y0,y1)-120}px) scale(1)`,opacity:1,offset:.55},{transform:`translate(${x1}px,${y1}px) scale(.4)`,opacity:.2}],{duration:750,easing:"cubic-bezier(.5,0,.3,1)"}).onfinish=()=>{f.remove();bar.classList.remove("bump");void bar.offsetWidth;bar.classList.add("bump")}}
 document.addEventListener("click",e=>{
@@ -63,7 +77,7 @@ function openSheet(){lastFocus=document.activeElement;sheet.classList.add("open"
 function closeSheet(){sheet.classList.remove("open");lastFocus&&lastFocus.focus&&lastFocus.focus()}
 bar.addEventListener("click",openSheet);
 addEventListener("keydown",e=>{if(e.key==="Escape"&&sheet.classList.contains("open"))closeSheet()});
-drawRing();save();
+build();save();
 
 /* ---------- scroll engine: one rAF, CSS variables only ---------- */
 const secs=[...document.querySelectorAll("[data-p]")];
