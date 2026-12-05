@@ -151,7 +151,7 @@ function dust(){
   case "hib":return w?{al:1,parts:[["hib",0,.4,.66,.48],["wheat",-a*.6,.3,.62,.11],["whisk",a*.6,.36,.56,.1],["cupcake",-a*.8,-.38,.42,.1],["cookie",a*.8,-.34,.36,.1],["croissant",-a*.36,.78,.24,.05],["croissant",a*.34,-.85,.2,.06]]}
               :{al:1,parts:[["hib",0,.32,.5,.52],["wheat",-a*.72,.74,.28,.12],["whisk",a*.72,.76,.26,.12],["cupcake",-a*.74,.06,.2,.12],["cookie",a*.74,.04,.18,.12]]};
   case "chitta":return w?{al:.8,parts:[["hib",a*.56,.28,.4,.45],["mind",a*.56,-.22,.24,.55]]}:{al:.65,parts:[["hib",-a*.45,.66,.2,.45],["mind",a*.22,.64,.12,.55]]};
-  case "y2020":case "y2023":case "n13":return w?{al:.85,parts:[[sc==="n13"?"y13":sc,-a*.5,.24,sc==="n13"?.48:.32,1]]}:{al:.42,parts:[]};
+  case "y2020":case "y2023":case "n13":{if(!w)return {al:.42,parts:[]};const H=innerHeight,hp=Math.max(64,Math.min(150,H-640))*(sc==="n13"?1.35:1),top=H>800?226:206,cy=1-2*(top+hp*.55+8)/H;return {al:.85,parts:[[sc==="n13"?"y13":sc,-a*.5,cy,2*hp/H,1]]}}
   case "hib2":return {al:w?.6:.5,parts:[["hib",w?a*.6:0,w?.15:.5,w?1.1:.55,1]]};
   default:return {al:.42,parts:[]}}};
  const target=sc=>{const T=new Float32Array(N*3);const L=lay(sc);
