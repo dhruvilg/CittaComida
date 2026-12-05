@@ -58,6 +58,19 @@ addEventListener("pointerup",endDrag);addEventListener("pointercancel",endDrag);
 if(!RM&&"IntersectionObserver" in window){const io=new IntersectionObserver(es=>{if(!es.some(x=>x.isIntersecting))return;io.disconnect();const b0=Math.round(goal),nd=(v,t)=>setTimeout(()=>{if(used)return;goal=b0+v;anim()},t);nd(.5,500);nd(0,950);nd(.5,1900);nd(0,2350)},{threshold:.6});io.observe(dial)}
 new ResizeObserver(()=>paint()).observe(dial);
 
+/* ---------- order journey + chat ---------- */
+const ordSec=document.querySelector(".order"),ordSteps=[...document.querySelectorAll(".steps li")],rtp=document.getElementById("rt"),obox=document.getElementById("obox");let ordIdx=-1;
+function ordTick(p){const o=cl(p*1.06),f=o*4;for(let i=0;i<4;i++)ordSec.style.setProperty("--s"+(i+1),cl(f-i).toFixed(3));
+ const idx=Math.min(3,Math.floor(f));if(idx!==ordIdx){ordIdx=idx;ordSteps.forEach((l,i)=>{l.classList.toggle("on",i===idx);l.classList.toggle("done",i<idx)})}
+ const s4=cl(f-3),e=s4<.5?2*s4*s4:1-Math.pow(-2*s4+2,2)/2;const L=rtp.getTotalLength(),pt=rtp.getPointAtLength(e*L);obox.style.left=(pt.x/6)+"%";obox.style.top=(pt.y/6)+"%";ordSec.classList.toggle("arrived",s4>=.98)}
+const phbody=document.getElementById("phbody"),b1t=document.getElementById("b1t");let chatRan=false;
+function runChat(){if(chatRan)return;chatRan=true;const list=Object.entries(box).filter(([,q])=>q>0);
+ const txt="Hi Citta Comida! I'd like to order "+(list.length?list.map(([s,q])=>`${q} × ${by[s].n}`).join(", "):"1 Dark Forest Cake and 2 Korean Garlic Buns")+".";
+ const show=id=>document.getElementById(id).classList.add("show"),ty=document.getElementById("phty"),st=document.getElementById("phst");
+ show("b1");if(RM){b1t.textContent=txt;document.getElementById("b1").classList.add("done");["b2","b3","b4"].forEach(show);return}
+ let i=0;const step=()=>{b1t.textContent=txt.slice(0,++i);if(i<txt.length)setTimeout(step,28+Math.random()*40);else{document.getElementById("b1").classList.add("done");setTimeout(()=>{ty.classList.add("show");st.textContent="typing…"},500);setTimeout(()=>{ty.classList.remove("show");st.textContent="online";show("b2")},1900);setTimeout(()=>show("b3"),3000);setTimeout(()=>{ty.classList.add("show");st.textContent="typing…"},3500);setTimeout(()=>{ty.classList.remove("show");st.textContent="online";show("b4")},4800)}};setTimeout(step,400)}
+const foot=document.querySelector("footer");
+if("IntersectionObserver" in window){const io2=new IntersectionObserver(es=>es.forEach(x=>{if(!x.isIntersecting)return;if(x.target===foot)foot.classList.add("ft-on");else runChat();io2.unobserve(x.target)}),{threshold:.35});io2.observe(document.querySelector(".phone"));io2.observe(foot)}else{runChat();foot.classList.add("ft-on")}
 /* ---------- box ---------- */
 let box={};try{box=JSON.parse(sessionStorage.getItem("cc-box")||"{}")}catch(e){}
 const bar=document.getElementById("boxbar"),sheet=document.getElementById("sheet"),lines=document.getElementById("lines");
@@ -104,9 +117,10 @@ function tick(){ticking=false;
  for(const s of secs){const r=s.getBoundingClientRect();if(r.bottom<-50||r.top>vh+50)continue;
   let p=s.dataset.mode==="view"?cl((vh-r.top)/(vh+r.height)):cl(-r.top/Math.max(1,r.height-vh));
   s.style.setProperty("--p",p.toFixed(4));const k=s.dataset.p;
-  if(k==="hero"){heroP=p;s.style.setProperty("--c",cl((p-.08)/.34).toFixed(4));s.style.setProperty("--w",cl((p-.48)/.3).toFixed(4));s.style.setProperty("--r",(p*200).toFixed(2))}
+  if(k==="hero"){heroP=p;s.style.setProperty("--c",cl((p-.06)/.28).toFixed(4));s.style.setProperty("--k",cl((p-.36)/.1).toFixed(4));s.style.setProperty("--w",cl((p-.47)/.17).toFixed(4));s.style.setProperty("--x",cl((p-.66)/.2).toFixed(4));s.style.setProperty("--r",(Math.min(p,.36)*200).toFixed(2))}
   else if(k==="story"){const n=chps.length,f=p*n,idx=Math.min(n-1,Math.floor(f));rails.forEach((r,i)=>{r.style.setProperty("--f",cl(f-i).toFixed(3));r.classList.toggle("on",i===idx);r.classList.toggle("done",i<idx)});if(stph[idx])stph[idx].style.setProperty("--cp",cl(f-idx).toFixed(3));if(idx!==curCh){curCh=idx;chps.forEach((c,i)=>c.classList.toggle("on",i===idx));stph.forEach((c,i)=>c.classList.toggle("on",i===idx));stbig.textContent=chps[idx].dataset.n}}
   else if(k==="sub"){const n=subRows.length,f=p*n,idx=Math.min(n-1,Math.floor(f));subRows.forEach((row,i)=>row.style.setProperty("--q",cl((f-i)*1.3).toFixed(3)));subTicks.forEach((t,i)=>t.style.setProperty("--f",cl(f-i).toFixed(3)));if(subPics[idx])subPics[idx].style.setProperty("--lq",cl(f-idx).toFixed(3));if(idx!==curSub){curSub=idx;subRows.forEach((r,i)=>r.classList.toggle("on",i===idx));subPics.forEach((im,i)=>im.classList.toggle("on",i===idx));subcap.textContent=subPics[idx].dataset.cap}}
+  else if(k==="order")ordTick(p);
   else if(k==="tear"){tbox.style.setProperty("--q",p.toFixed(4));tbox.style.setProperty("--s",cl((p-.12)/.55).toFixed(4))}
  }
  hdr.classList.toggle("solid",scrollY>vh*1.9);
