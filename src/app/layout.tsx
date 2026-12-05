@@ -25,8 +25,10 @@ export const viewport: Viewport = { themeColor: "#fbf6ee" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className="h-full antialiased">
+    <html lang="en" className="h-full antialiased" suppressHydrationWarning>
       <head>
+        {/* marks that scripts run, so the pinned scenes only stack into one screen when they can animate */}
+        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
         <link rel="preconnect" href="https://cdn.shopify.com" />
       </head>
       <body className="flex min-h-full flex-col">

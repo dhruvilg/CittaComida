@@ -330,3 +330,45 @@ dialog.sheet[open] {
     animation: none;
   }
 }
+
+/* without scripts the six signature bakes simply stack, each one readable */
+html:not(.js) #signature,
+html:not(.js) #signature .rs-stage {
+  height: auto;
+}
+html:not(.js) #signature .rs {
+  position: relative;
+  height: 90svh;
+}
+html:not(.js) #signature .rs-flare,
+html:not(.js) #signature .rs-top {
+  display: none;
+}
+
+/* without scripts the four "what we leave out" rules stack too */
+html:not(.js) #inside {
+  height: auto;
+}
+html:not(.js) #inside .in-bg {
+  display: none;
+}
+html:not(.js) #inside > div {
+  padding-block: 6rem;
+}
+html:not(.js) #inside .in-scene {
+  position: relative;
+  margin-bottom: 3.5rem;
+}
+/* and the bake pit, which needs scripts to throw anything, folds down to its words */
+html:not(.js) #play > div {
+  height: auto;
+  min-height: 0;
+  padding-block: 4rem;
+}
+html:not(.js) #play > div > div:first-child {
+  position: static;
+}
+html:not(.js) #play canvas,
+html:not(.js) #play button {
+  display: none;
+}

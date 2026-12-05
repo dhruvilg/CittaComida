@@ -160,7 +160,7 @@ export default function Reel() {
   );
 
   return (
-    <section ref={root} id="signature" aria-labelledby="reel-title" className="relative h-[100svh] min-h-[600px] overflow-hidden bg-cocoa supports-[height:100lvh]:h-[100lvh] motion-reduce:h-auto">
+    <section ref={root} id="signature" aria-labelledby="reel-title" className="relative scroll-mt-[-80px] h-[100svh] min-h-[600px] overflow-hidden bg-cocoa supports-[height:100lvh]:h-[100lvh] motion-reduce:h-auto">
       <h2 id="reel-title" className="sr-only">
         Signature bakes
       </h2>
@@ -235,7 +235,7 @@ export default function Reel() {
         />
 
         {/* chapter mark and counter */}
-        <div className="pointer-events-none absolute inset-x-0 top-0 z-30 pt-[84px] lg:pt-[92px] motion-reduce:hidden" aria-hidden="true">
+        <div className="rs-top pointer-events-none absolute inset-x-0 top-0 z-30 pt-[84px] lg:pt-[92px] motion-reduce:hidden" aria-hidden="true">
           <div className="wrap flex items-center justify-between">
             <span className="rounded-full bg-cream/90 px-4 py-2 text-[13px] font-semibold uppercase tracking-[0.22em] text-crimson backdrop-blur-md">
               Signature bakes

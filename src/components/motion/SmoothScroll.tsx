@@ -71,7 +71,7 @@ export default function SmoothScroll({ children, startAtTop = false }: { childre
   }, [startAtTop]);
 
   return (
-    <ReactLenis root options={{ autoRaf: false, anchors: { offset: -68 }, lerp: 0.11 }} ref={lenisRef}>
+    <ReactLenis root options={{ autoRaf: false, anchors: true, lerp: 0.11 }} ref={lenisRef}>
       <SyncScrollTrigger />
       {children}
       <CursorBubble />

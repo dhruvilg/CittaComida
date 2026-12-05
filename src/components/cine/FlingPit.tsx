@@ -27,11 +27,12 @@ export default function FlingPit() {
 
     import("matter-js").then((M) => {
       if (disposed) return;
-      const { Engine, Bodies, Composite, Body, Query, Constraint, Vector } = M;
+      const { Engine, Bodies, Composite, Body, Query, Constraint, Vector, Sleeping } = M;
       const ctx = cv.getContext("2d")!;
-      const dpr = Math.min(window.devicePixelRatio, 2);
       const mobile = window.innerWidth < 768;
-      const engine = Engine.create({ gravity: { x: 0, y: 1.1 } });
+      const dpr = Math.min(window.devicePixelRatio, mobile ? 1.5 : 2);
+      const engine = Engine.create({ gravity: { x: 0, y: 1.1 }, enableSleeping: true });
+      let dirty = true;
       let W = 0;
       let H = 0;
       let walls: Matter.Body[] = [];
@@ -50,16 +51,20 @@ export default function FlingPit() {
           Bodies.rectangle(W + t / 2, H / 2 - H, t, H * 4, { isStatic: true }),
         ];
         Composite.add(engine.world, walls);
+        dirty = true;
       };
       build();
 
       // the tokens: real photos, each a circle
       const pool = mobile ? products.slice(0, 16) : products;
-      type Tok = { body: Matter.Body; img: HTMLImageElement; r: number; slug: string; name: string; price: string };
+      type Tok = { body: Matter.Body; img: HTMLImageElement; r: number; slug: string; name: string; price: string; sprite?: HTMLCanvasElement };
       const toks: Tok[] = [];
       const imgs = new Map<string, HTMLImageElement>();
       pool.forEach((p) => {
         const im = new Image();
+        im.onload = () => {
+          dirty = true;
+        };
         im.src = sized(p.image, 300);
         imgs.set(p.slug, im);
       });
@@ -79,36 +84,66 @@ export default function FlingPit() {
           toks.push({ body, img: imgs.get(p.slug)!, r, slug: p.slug, name: p.name, price: p.price });
           Composite.add(engine.world, body);
         });
+        dirty = true;
       };
       dropRef.current = drop;
 
-      // drawing
+      // drawing: each bake is painted once into its own little picture (white rim, photo), and one soft
+      // shadow is painted once and reused, so a frame is only a couple of cheap image copies per bake
+      const SH = 24;
+      const shadow = document.createElement("canvas");
+      {
+        const n = 128 + SH * 2;
+        shadow.width = shadow.height = n;
+        const g = shadow.getContext("2d")!;
+        g.shadowColor = "rgba(42,26,20,0.45)";
+        g.shadowBlur = 20;
+        g.shadowOffsetX = 2000;
+        g.beginPath();
+        g.arc(n / 2 - 2000, n / 2, 64, 0, Math.PI * 2);
+        g.fill();
+      }
+      const spriteOf = (t: Tok) => {
+        if (t.sprite) return t.sprite;
+        if (!(t.img.complete && t.img.naturalWidth)) return null;
+        const n = Math.ceil(t.r * 2 * dpr);
+        const c = document.createElement("canvas");
+        c.width = c.height = n;
+        const g = c.getContext("2d")!;
+        g.scale(dpr, dpr);
+        g.fillStyle = "#ffffff";
+        g.beginPath();
+        g.arc(t.r, t.r, t.r, 0, Math.PI * 2);
+        g.fill();
+        g.beginPath();
+        g.arc(t.r, t.r, t.r - 4, 0, Math.PI * 2);
+        g.clip();
+        const s = (t.r * 2) / Math.min(t.img.naturalWidth, t.img.naturalHeight);
+        g.drawImage(t.img, t.r - (t.img.naturalWidth * s) / 2, t.r - (t.img.naturalHeight * s) / 2, t.img.naturalWidth * s, t.img.naturalHeight * s);
+        t.sprite = c;
+        dirty = true;
+        return c;
+      };
       const draw = () => {
         ctx.clearRect(0, 0, W, H);
         for (const t of toks) {
           const { x, y } = t.body.position;
           if (y < -t.r * 2) continue;
+          const k = (t.r * 2 + SH * 2 * (t.r / 64)) / shadow.width;
+          ctx.drawImage(shadow, x - (shadow.width * k) / 2, y + 7 - (shadow.height * k) / 2, shadow.width * k, shadow.height * k);
+        }
+        for (const t of toks) {
+          const { x, y } = t.body.position;
+          if (y < -t.r * 2) continue;
+          const sp = spriteOf(t);
           ctx.save();
           ctx.translate(x, y);
           ctx.rotate(t.body.angle);
-          ctx.shadowColor = "rgba(42,26,20,0.35)";
-          ctx.shadowBlur = 18;
-          ctx.shadowOffsetY = 8;
-          ctx.fillStyle = "#ffffff";
-          ctx.beginPath();
-          ctx.arc(0, 0, t.r, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.shadowColor = "transparent";
-          ctx.beginPath();
-          ctx.arc(0, 0, t.r - 4, 0, Math.PI * 2);
-          ctx.clip();
-          if (t.img.complete && t.img.naturalWidth) {
-            const s = (t.r * 2) / Math.min(t.img.naturalWidth, t.img.naturalHeight);
-            const w = t.img.naturalWidth * s;
-            const h = t.img.naturalHeight * s;
-            ctx.drawImage(t.img, -w / 2, -h / 2, w, h);
-          } else {
+          if (sp) ctx.drawImage(sp, -t.r, -t.r, t.r * 2, t.r * 2);
+          else {
             ctx.fillStyle = "#8e1b1b";
+            ctx.beginPath();
+            ctx.arc(0, 0, t.r, 0, Math.PI * 2);
             ctx.fill();
           }
           ctx.restore();
@@ -140,6 +175,7 @@ export default function FlingPit() {
           damping: 0.08,
           length: 0,
         });
+        Sleeping.set(tok.body, false);
         Composite.add(engine.world, c);
         grab = { c, tok, x0: p.x, y0: p.y, t0: performance.now(), id: e.pointerId };
         cv.setPointerCapture(e.pointerId);
@@ -189,7 +225,12 @@ export default function FlingPit() {
         const dt = Math.min(32, now - last);
         last = now;
         Engine.update(engine, dt);
-        draw();
+        // once every bake has settled and nothing is held, stop repainting until something moves
+        const moving = !!grab || toks.some((t) => !t.body.isSleeping);
+        if (moving || dirty) {
+          draw();
+          dirty = false;
+        }
       };
       const io = new IntersectionObserver(
         ([e]) => {
