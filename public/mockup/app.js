@@ -17,13 +17,13 @@ const CR={"Everything":()=>true,
  "Pantry":p=>p.c==="Pantry"};
 const chips=document.getElementById("chips"),ring=document.getElementById("ring"),dial=document.getElementById("dial"),plate=document.getElementById("plate"),ttxt=document.getElementById("ttxt"),tti=document.getElementById("tti");
 chips.innerHTML=Object.keys(CR).map((c,i)=>`<button class="chip" type="button" aria-pressed="${i===0}" data-c="${esc(c)}">${esc(c)}<span class="count">${P.filter(CR[c]).length}</span></button>`).join("");
-let L=P.slice(),sel=0,rot=0,step=360/L.length,dragged=false;
+let plateTok=0,L=P.slice(),sel=0,rot=0,step=360/L.length,dragged=false;
 function geo(){const D=dial.getBoundingClientRect().width||400;const t=Math.max(40,Math.min(86,(Math.PI*D/L.length)*.72,D*.15));dial.style.setProperty("--t",t.toFixed(1)+"px");dial.style.setProperty("--R",(D/2-t/2-6).toFixed(1)+"px")}
 function drawRing(){step=360/L.length;ring.innerHTML=L.map((p,i)=>`<button class="th" type="button" data-i="${i}" style="--a:${(i*step).toFixed(3)}deg" aria-label="${esc(p.n)}"><img loading="lazy" decoding="async" src="${src(p.i,200)}" alt=""></button>`).join("");geo();go(0,true)}
 function go(i,first){const n=L.length;sel=((i%n)+n)%n;
  let target=-sel*step;while(target-rot>180)target-=360;while(target-rot<-180)target+=360;rot=target;
  dial.style.setProperty("--rot",rot.toFixed(2));ring.querySelectorAll(".th").forEach((b,k)=>b.classList.toggle("on",k===sel));
- const p=L[sel];const im=document.createElement("img");im.src=src(p.i,700);im.alt="";im.decoding="async";if(!first)im.className="in";plate.appendChild(im);while(plate.children.length>2)plate.firstChild.remove();
+ const p=L[sel];const im=new Image();im.alt="";const tok=++plateTok;im.src=src(p.i,700);const put=()=>{if(tok!==plateTok)return;if(!first)im.className="in";plate.appendChild(im);while(plate.children.length>2)plate.firstChild.remove()};(im.decode?im.decode():Promise.resolve()).then(put,put);
  ttxt.innerHTML=`<p class="cat">${esc(p.c)}</p><h3>${esc(p.n)}</h3><p class="tl">${esc(p.t)}</p><p>${esc(p.d)}</p><div class="tags">${p.tg.map(t=>`<span>${esc(t)}</span>`).join("")}</div><div class="row2"><span class="price">${esc(p.pr)}</span><button class="add" type="button" data-add="${esc(p.s)}">Add to box</button></div>`;
  tti.textContent=`${sel+1} / ${n}`;syncAdds();
  [1,-1].forEach(d=>{const q=L[((sel+d)%n+n)%n];new Image().src=src(q.i,700)})}
